@@ -69,7 +69,7 @@ function renderToday() {
   const dn = SETS.filter(([k]) => done(k)).length; const due = dueCards().length;
   const label = dn === 0 ? 'Start studying' : dn === 4 ? 'Go again' : 'Continue';
   $('#s-today').innerHTML = `
-    <div class="brand"><b>R</b>Rounds</div>
+    <div class="brand"><b>R</b>Rounds<button class="themebtn" data-act="theme">${document.documentElement.dataset.theme === 'light' ? 'Dark mode' : 'Light mode'}</button></div>
     <h1 style="margin-top:18px">Today</h1>
     <div class="streak"><b>${n}</b><span>${n === 0 ? 'day streak. Finish one step to start one.' : n === 1 ? 'day streak' : 'day streak'}</span></div>
     <div class="week" aria-label="This week">${days}</div>
@@ -212,7 +212,8 @@ document.addEventListener('click', (e) => {
   const sg = e.target.closest('[data-seg]'); if (sg) { ui.seg = sg.dataset.seg; qs.live = false; return renderSeg(); }
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act;
-  if (act === 'start') go('topic', nextSet());
+  if (act === 'theme') { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('rounds:theme', t); } catch { /* private mode */ } $('meta[name=theme-color]').content = t === 'light' ? '#f2f4f6' : '#0e1013'; renderToday(); }
+  else if (act === 'start') go('topic', nextSet());
   else if (act === 'cards') go('topic', 'cards');
   else if (act === 'seg') { ui.seg = a.dataset.k; qs.live = false; renderTopic(); scrollTo({ top: 0 }); }
   else if (act === 'finish-read') { st.sets.read = true; mark(); save(); toast('Note step done'); renderTopic(); }
@@ -234,4 +235,5 @@ document.addEventListener('click', (e) => {
 });
 
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if (document.documentElement.dataset.theme === 'light') $('meta[name=theme-color]').content = '#f2f4f6';
 go(['today', 'topic', 'progress'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today');

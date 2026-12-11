@@ -97,9 +97,9 @@ const p145 = page(`
     <div><svg viewBox="0 0 230 130"><g font-family="Patrick Hand,cursive" font-size="22" fill="${PUR}" text-anchor="middle"><text x="115" y="22">COO⁻</text><text x="30" y="72">H₃N⁺</text><text x="115" y="72">C</text><text x="198" y="72">H</text><text x="115" y="122">R</text></g><path d="M115 30v26M115 82v26M56 66h46M126 66h58" stroke="${PUR}" stroke-width="2" fill="none"/></svg><p class="sal">– overall net charge = 0<br>– charges are present</p></div>
   </div>
   <p class="b1">in aqueous solution, the ionizable groups are in dynamic protonic equilibrium</p>
-  <div class="eq">
+  <div class="eqn">
     <svg viewBox="0 0 120 130" aria-hidden="true"><g font-family="Patrick Hand,cursive" font-size="19" fill="#1d2130" text-anchor="middle"><text x="60" y="18">COOH</text><text x="18" y="70">H₂N</text><text x="60" y="70">C</text><text x="104" y="70">H</text><text x="60" y="120">R</text></g><path d="M60 24v26M60 78v26M34 64h18M70 64h22" stroke="#1d2130" stroke-width="1.8" fill="none"/></svg>
-    <div class="rows"><p class="blu">protonated forms → weak acids (donate H⁺ partly)</p>
+    <div class="rws"><p class="blu">protonated forms → weak acids (donate H⁺ partly)</p>
       <p>→ <span class="u">COOH</span> ⇌ COO⁻ + H⁺ <span class="grn">pKa = 2</span></p>
       <p>→ <span class="u">NH₃⁺</span> ⇌ NH₂ + H⁺ <span class="grn">pKa = 9–10</span></p>
       <p class="grn">weaker weak acid than COOH</p></div>
