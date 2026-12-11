@@ -79,7 +79,7 @@ function renderToday() {
       <div class="pips" aria-label="${dn} of 4 steps done">${SETS.map(([k, l]) => `<div class="pip ${done(k) ? 'done' : ''}"><i></i>${l}</div>`).join('')}</div>
       <button class="btn block" data-act="start">${label}${ic('arrow')}</button>
     </div>
-    <button class="line" data-act="cards"><span><b>${due} card${due === 1 ? '' : 's'} due</b><small>${due ? 'Quick review, about ${Math.max(1, Math.round(due / 3))} min' : 'Nothing due. Come back later.'}</small></span>${ic('arrow')}</button>
+    <button class="line" data-act="cards"><span><b>${due} card${due === 1 ? '' : 's'} due</b><small>${due ? `Quick review, about ${Math.max(1, Math.round(due / 3))} min` : 'Nothing due. Come back later.'}</small></span>${ic('arrow')}</button>
     <div class="later"><h3>Coming next</h3><ul>${NEXT_TOPICS.map((t) => `<li><b>${t.n}</b><span>${esc(t.t)}</span></li>`).join('')}</ul>
       <p class="note">Topics are added as they are built and checked against the source notes.</p></div>`;
 }

@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;user-s
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* layout */
-#app{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 28px}
+#app{max-width:680px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 28px}
 .screen{display:none}.screen.on{display:block;animation:enter .22s var(--ease)}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}}
 h1,h2,h3{font-family:var(--display);letter-spacing:-.025em;line-height:1.05;text-wrap:balance}
@@ -173,3 +173,9 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 td .tg,th .tg{margin:0 0 0 6px;font-size:9px;padding:1px 6px;vertical-align:1px}
 .tw table{min-width:440px}
+@media (min-width:900px){
+  body{padding-left:140px}
+  .tabs{width:140px;background:transparent;border-right:1px solid var(--s2)}
+  #app{padding-left:32px;padding-right:32px}
+  .hero{padding:32px 30px 28px}
+}
