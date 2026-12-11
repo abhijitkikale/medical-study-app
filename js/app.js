@@ -11,6 +11,8 @@ function fit() {
 }
 addEventListener('resize', fit); fit();
 
+const APP_VERSION = '2026.12.12-a';
+
 /* ---------- storage ---------- */
 const KEY = 'rounds:v1';
 const blank = () => ({ activity: {}, sets: { read: false, sketch: false, cards: false, quiz: null }, cards: {}, moves: 0 });
@@ -129,9 +131,13 @@ function drawTools() {
     `<button class="tb ${tool.type === 'hl' ? 'on' : ''}" data-act="ink-tool" data-t="hl" aria-label="Highlighter">${ic('hl')}</button>
      <button class="tb ${tool.type === 'erase' ? 'on' : ''}" data-act="ink-tool" data-t="erase" aria-label="Eraser">${ic('erase')}</button>
      <button class="tb" data-act="ink-undo" aria-label="Undo">${ic('undo')}</button>
-     <button class="tb ${tool.finger ? 'on' : ''}" data-act="ink-finger" aria-label="Draw with finger" aria-pressed="${tool.finger}">${ic('hand')}</button>
+     <span class="brk"></span>
+     ${[0, 1, 2].map((n) => `<button class="tb sz ${tool.size === n ? 'on' : ''}" data-act="ink-size" data-n="${n}" aria-label="Thickness ${n + 1}"><i style="--d:${4 + n * 4}px"></i></button>`).join('')}
+     <button class="tb fg ${tool.finger ? 'on' : ''}" data-act="ink-finger" aria-pressed="${tool.finger}">${ic('hand')}<span>${tool.finger ? 'Finger draws' : 'Finger scrolls'}</span></button>
      <button class="tb done" data-act="pen">Done</button>`;
 }
+
+document.addEventListener('ink-stylus', () => { drawTools(); toast('Stylus found. It draws; your finger scrolls.'); });
 
 /* ph sketch */
 const frac = (pK, pH) => 1 / (1 + Math.pow(10, pK - pH));
@@ -230,21 +236,23 @@ function renderProgress() {
       ${row('Cards', st.sets.cards, `${seen} of ${CARDS.length} cards started.${weak.length ? ' Needs work: ' + weak.map((c) => esc(plain(c.q))).join('; ') : ''}`)}
       ${row('Quiz', !!z, z ? `Score ${z.score} of ${QUIZ.length}.${z.missed.length ? ' Missed: ' + z.missed.map((id) => esc(QUIZ.find((q) => q.id === id).q)).join('; ') : ''}` : `${QUIZ.length} questions with explanations.`)}
     </div>
+    <div class="updrow"><button class="btn lime sm" data-act="update">Check for updates</button><span class="hint">Version ${APP_VERSION}</span></div>
     <div class="danger"><button class="btn ghost sm" data-act="export">${ic('copy')}Copy my progress</button><button class="btn warn sm" data-act="reset">Reset progress</button></div>
     <p class="note">Progress is saved on this device only.</p>`;
 }
 
 /* ---------- events ---------- */
-document.addEventListener('click', (e) => {
+document.addEventListener('click', async (e) => {
   const tb = e.target.closest('.tab'); if (tb) return go(tb.dataset.tab);
   const sg = e.target.closest('[data-seg]'); if (sg) { ui.seg = sg.dataset.seg; qs.live = false; return renderSeg(); }
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act;
-  if (act === 'pen') { setDrawing(!isDrawing()); drawTools(); if (isDrawing()) toast(tool.finger ? 'Pen on. Your finger draws.' : 'Pen on. Stylus draws, finger scrolls.'); }
+  if (act === 'pen') { setDrawing(!isDrawing()); drawTools(); if (isDrawing()) toast('Pen on. Your finger draws. Tap "Finger draws" to scroll instead.'); }
   else if (act === 'ink-color') { tool.color = a.dataset.c; if (tool.type === 'erase') tool.type = 'pen'; drawTools(); }
   else if (act === 'ink-tool') { tool.type = tool.type === a.dataset.t ? 'pen' : a.dataset.t; drawTools(); }
+  else if (act === 'ink-size') { tool.size = +a.dataset.n; drawTools(); }
   else if (act === 'ink-undo') { if (!undo()) toast('Nothing to undo.'); }
-  else if (act === 'ink-finger') { tool.finger = !tool.finger; drawTools(); toast(tool.finger ? 'Finger draws. Tap the hand to switch back.' : 'Finger scrolls, stylus draws.'); }
+  else if (act === 'ink-finger') { tool.finger = !tool.finger; drawTools(); toast(tool.finger ? 'Your finger draws now.' : 'Your finger scrolls; a stylus draws.'); }
   else if (act === 'ink-clear') { if (hasInk() && confirm('Erase all your pen marks on the notes?')) { clearAll(); toast('Pen marks erased.'); } }
   else if (act === 'theme') { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('rounds:theme', t); } catch { /* private mode */ } $('meta[name=theme-color]').content = t === 'light' ? '#f2f4f6' : '#0e1013'; renderToday(); }
   else if (act === 'start') go('topic', nextSet());
@@ -265,6 +273,15 @@ document.addEventListener('click', (e) => {
   else if (act === 'ask-q') { const q = QUIZ[qs.i]; ask(`My question: I was asked "${q.q}" with options ${q.o.map((o, i) => `${i + 1}) ${o}`).join(' ')}. I chose option ${qs.picked + 1}. Explain the correct reasoning step by step and why each wrong option is wrong.`); }
   else if (act === 'retake') { st.sets.quiz = null; save(); qs.i = 0; qs.picked = null; qs.res = []; qs.live = true; refreshSeg(); drawQ(); }
   else if (act === 'export') { copy(JSON.stringify(st, null, 1)).then((ok) => toast(ok ? 'Progress copied.' : 'Could not copy.')); }
+  else if (act === 'update') {
+    toast('Checking…');
+    try {
+      const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+      await Promise.all(regs.map((r) => r.unregister()));
+      if (window.caches) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+    } catch { /* offline or unsupported: reload anyway */ }
+    location.replace(location.pathname + '?u=' + Date.now() + location.hash);
+  }
   else if (act === 'reset') { if (confirm('Reset all progress on this device?')) { st = blank(); save(); renderProgress(); toast('Progress reset.'); } }
 });
 

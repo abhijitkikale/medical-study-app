@@ -4,7 +4,8 @@ let store = {};
 try { store = JSON.parse(localStorage.getItem(INK_KEY) || '{}'); } catch { store = {}; }
 const persist = () => { try { localStorage.setItem(INK_KEY, JSON.stringify(store)); } catch { /* storage full or private mode */ } };
 
-export const tool = { type: 'pen', color: '#ff5a4d', finger: false };
+export const tool = { type: 'pen', color: '#ff5a4d', finger: true, size: 1, sawPen: false };
+const WID = { pen: [1.6, 2.8, 5], hl: [12, 20, 30] };
 export const COLORS = ['#ff5a4d', '#3d9bff', '#35c24a', '#ffa62b'];
 let drawing = false;
 const layers = new Map();
@@ -62,13 +63,14 @@ function attach(L) {
   const local = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   cv.addEventListener('pointerdown', (e) => {
     if (!drawing) return;
+    if (e.pointerType === 'pen' && !tool.sawPen) { tool.sawPen = true; tool.finger = false; document.dispatchEvent(new CustomEvent('ink-stylus')); }
     try { cv.setPointerCapture(e.pointerId); } catch { /* synthetic or ended pointer */ }
     if (e.pointerType === 'touch' && !tool.finger) { scroll = e.clientY; vel = 0; lastT = e.timeStamp; return; }
     e.preventDefault();
     const pt = local(e);
     if (tool.type === 'erase') { L.erased = false; cur = { erase: true }; eraseAt(L, pt); return; }
     const hl = tool.type === 'hl';
-    cur = { c: tool.color, h: hl ? 1 : 0, t: hl ? 18 : 2.6, p: [pt.x, pt.y], k: scaleOf(L), px: pt.x, py: pt.y };
+    cur = { c: tool.color, h: hl ? 1 : 0, t: WID[hl ? 'hl' : 'pen'][tool.size], p: [pt.x, pt.y], k: scaleOf(L), px: pt.x, py: pt.y };
   });
   cv.addEventListener('pointermove', (e) => {
     if (scroll !== null) { const dy = scroll - e.clientY, dt = Math.max(1, e.timeStamp - lastT); vel = dy / dt; lastT = e.timeStamp; scrollBy(0, dy); scroll = e.clientY; return; }

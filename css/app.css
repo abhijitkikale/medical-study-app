@@ -217,7 +217,7 @@ html.wide body{padding-bottom:0;padding-left:140px}
 html.wide .tabs{top:0;bottom:auto;right:auto;width:140px;height:100dvh;flex-direction:column;justify-content:flex-start;padding:28px 0 0;gap:12px;background:transparent;border-right:1px solid var(--s2)}
 html.wide .tab{max-width:none;flex:none;margin-top:0}
 html.wide .toast{bottom:24px}html.wide .inktools{bottom:20px}
-html.wide #app{padding:40px 32px 28px;max-width:860px}
+html.wide #app{padding:40px 40px 28px;max-width:1100px}
 html.wide .seg{position:static}
 html.wide .hero{padding:32px 30px 28px}
 /* tablets and iPad portrait: roomier */
@@ -264,3 +264,15 @@ body.inking{padding-bottom:calc(var(--tabs) + 90px + env(safe-area-inset-bottom,
 .inktools .tb{min-width:36px;padding:0 4px}
 .penrow{flex-wrap:wrap}
 @media (min-width:420px){.inktools .swatch{width:38px;height:38px;margin:0 3px}.inktools .tb{min-width:44px}}
+
+.inktools{flex-wrap:wrap;justify-content:center;border-radius:26px;width:max-content;max-width:calc(100% - 16px);overflow:visible}
+.inktools .brk{flex-basis:100%;height:0}
+.inktools .sz i{display:block;width:var(--d);height:var(--d);border-radius:50%;background:currentColor}
+.inktools .fg{gap:6px;padding:0 12px;font:600 13px var(--display)}.inktools .fg svg{flex:none}
+.inktools .tb{display:inline-flex;align-items:center;justify-content:center}
+body.inking{padding-bottom:calc(var(--tabs) + 150px + env(safe-area-inset-bottom,0px))}
+body.inking .toast{bottom:calc(var(--tabs) + 150px + env(safe-area-inset-bottom,0px))}
+html.wide .seg{max-width:1100px}
+@media (min-width:1000px){html.wide .body{max-width:78ch}html.wide .body .pgwrap,html.wide .body .tw{max-width:none}}
+
+.updrow{display:flex;align-items:center;gap:12px;margin:18px 0 6px}.updrow .hint{color:var(--muted);font-size:13px}
