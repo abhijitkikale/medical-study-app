@@ -1,7 +1,7 @@
+import { P } from './pages.js';
 // Topic content. Every paragraph is tagged: n = From the notes, b = Beyond the notes, c = Check this.
 // Sources: Final Topic List p.1; Jewish notes p.1; Lynn's notes pp.145-147; Biochem Pool pp.21-22.
 const T = (k) => ({ n: 'From the notes', b: 'Beyond the notes', c: 'Check this' }[k]);
-const fig = (file, w, h, alt, cap) => `<figure><img src="img/${file}" alt="${alt}" loading="lazy" width="${w}" height="${h}"><figcaption>Original page: ${cap}. Pinch to zoom.</figcaption></figure>`;
 const tag = (k) => `<span class="tg ${k}">${T(k)}</span>`;
 
 export const TOPIC = {
@@ -12,9 +12,9 @@ export const TOPIC = {
   full: 'Charge properties of α-amino acids, pH-dependence of protonation, and uncharged, acidic and basic side chains',
   minutes: 35,
   sources: [
-    "Final Topic List p.1",
-    "Jewish notes p.1",
-    "Lynn's notes pp.145-147",
+    "Final Topic List pp.1, 4-5",
+    "Jewish notes pp.1-4",
+    "Lynn's notes pp.141-147",
     "Biochem Pool pp.21-22",
   ],
   sections: [
@@ -31,7 +31,7 @@ export const TOPIC = {
         <div class="callout c">${tag('c')}A zwitterion is <b>not</b> uncharged. Two charged groups cancel. Exam options often hinge on this.</div>
         <p>${tag('n')}Protons leave in order of rising pKa: α-COOH, then side-chain COOH (acidic amino acids), then α-NH₃⁺, then side-chain NH₃⁺ (basic amino acids).</p>
         <p>${tag('b')}Strictly the rule is "lowest pKa first". Histidine is the exception to the shorthand: its imidazole (pKa about 6.0) gives up its proton before the α-amino group 
-        ${fig('lynn-145.jpg',729,941,'Lynn notes page 145: zwitterion, ionisable groups and pKa, Henderson-Hasselbalch','Lynn p.145')}(about 9.2).</p>`,
+        ${P.p145}(about 9.2).</p>`,
     },
     {
       id: 'classes', title: 'Uncharged, acidic and basic side chains',
@@ -55,10 +55,10 @@ export const TOPIC = {
         </ul>
         <p class="src">Final Topic List p.1 · Jewish notes pp.2–4 · Lynn pp.140–144 · Pool Q152–165</p>
         <div class="callout c">${tag('c')}"Uncharged" does not mean "never ionises". Cys (8.3) and Tyr (about 10) lose a proton at higher pH. Near pH 7 they behave as uncharged, so the Topic List line is fine for exam questions at neutral pH but 
-        ${fig('jewish-03.jpg',980,951,'Jewish notes page 3: structures of aromatic, acidic, basic amino acids with side-chain pKa','Jewish notes p.3')}
-        ${fig('lynn-143.jpg',729,941,'Lynn notes page 143: aspartic acid, asparagine, glutamic acid, glutamine','Lynn p.143')}
-        ${fig('lynn-144.jpg',729,941,'Lynn notes page 144: lysine and arginine','Lynn p.144')}
-        ${fig('lynn-141.jpg',729,941,'Lynn notes page 141: sulfur-containing, aromatic amino acids and histidine','Lynn p.141')}is not strictly true across the whole scale.</div>`,
+        ${P.j03}
+        ${P.p143}
+        ${P.p144}
+        ${P.p141}is not strictly true across the whole scale.</div>`,
     },
     {
       id: 'hh', title: 'Henderson–Hasselbalch, worked',
@@ -85,7 +85,7 @@ export const TOPIC = {
         <p>${tag('b')}Lysine in full: below pH 2.18 it is +2 (COOH, NH₃⁺, NH₃⁺). Between 2.18 and 8.95 it is +1 (COO⁻, NH₃⁺, NH₃⁺). Between 8.95 and 10.53 it is 0 (COO⁻, NH₂, NH₃⁺): this is the pI zone. Above 10.53 it is −1.</p>
         <p>${tag('n')}Pool Q172 and Q173 test this: at pH 1 lysine has no charge on the α-carboxyl and two positive amino groups. At its pI it has a deprotonated α-carboxyl, a deprotonated α-amino and a protonated ε-amino group.</p>
         
-        ${fig('jewish-02-ladder.jpg',882,870,'Jewish notes page 2: handwritten isoelectric point and lysine charge ladder','Jewish notes p.2')}<p class="src">Jewish notes p.2 (handwritten ladder) · Lynn p.146 · Pool Q172–173</p>`,
+        ${P.j02}<p class="src">Jewish notes p.2 (handwritten ladder) · Lynn p.146 · Pool Q172–173</p>`,
     },
     {
       id: 'pi', title: 'Finding the pI',
@@ -106,7 +106,7 @@ export const TOPIC = {
           <tr><td>Arginine ${tag('b')}</td><td>2.17</td><td>12.48</td><td>9.04</td><td>10.76</td></tr>
         </tbody></table>
         <div class="callout c">${tag('c')}Sources use slightly different pKa values (Lynn's aspartate 2.09 / 3.86 / 9.82 versus many textbooks 1.88 / 3.65 / 9.60). Use the table your lecturer gave you. The rule never changes, only the numbers.</div>
-        <figure><img src="img/fig-titration.png" alt="Lynn's notes page 147: sequential deprotonation, aspartate, glycine titration curve" loading="lazy" width="410" height="529"><figcaption>Original page: Lynn's notes p.147</figcaption></figure>`,
+        ${P.p147}`,
     },
     {
       id: 'titration', title: 'Reading a titration curve and buffering',
@@ -127,7 +127,7 @@ export const TOPIC = {
       html: `<p>${tag('n')}Free amino acids in water only roughly predict pKa values <i>inside proteins</i>. In a non-polar environment the carboxyl pKa <b>rises</b> (weaker acid) and the amino pKa <b>falls</b> (stronger acid). In a protein only the side chains stay ionisable, and a side chain's pKa depends on where it sits, for example in an active site.</p>
         <p class="src">Lynn p.146</p>
         <p>${tag('b')}That is how a histidine in an active site can act as an acid or a base at pH 7 even though 
-        ${fig('lynn-146.jpg',729,941,'Lynn notes page 146: pKa ranges, proton removal sequence, environment effects','Lynn p.146')}free histidine's side chain pKa is about 6.</p>`,
+        ${P.p146}free histidine's side chain pKa is about 6.</p>`,
     },
     {
       id: 'peptides', title: 'Charge of a peptide',
@@ -172,8 +172,8 @@ export const TOPIC = {
           <li>${tag('b')}<b>Sickle-cell disease.</b> Glu6 (negative) becomes Val (neutral). HbS carries less negative charge, so it migrates differently from HbA on electrophoresis. That is the principle of the classic test.</li>
           <li>${tag('b')}<b>Haemoglobin buffering.</b> Its histidines (pKa about 6, nearer 7 in proteins) take up H⁺ from CO₂ transport.</li>
           <li>${tag('b')}<b>Cystinuria.</b> A renal transporter defect for cystine and the dibasic amino acids (ornithine, lysine, arginine) causes cystine stones. The shared feature is the positive charge.</li>
-          <li>${tag('n')}<b>Precipitation at the pI.</b> Adjusting a protein solution to its isoelectric point makes it less soluble, so it precipitates (Final Topic List p.4). Milk curdling when it sours is the everyday example.</li>
-          <li>${tag('n')}<b>Denaturation by pH.</b> Extreme pH changes the charge of ionisable side chains and breaks the ionic interactions that hold a protein folded (Final Topic List p.4).</li>
+          <li>${tag('n')}<b>Precipitation at the pI.</b> Adjusting a protein solution to its isoelectric point makes it less soluble, so it precipitates (Final Topic List p.5). Milk curdling when it sours is the everyday example.</li>
+          <li>${tag('n')}<b>Denaturation by pH.</b> Extreme pH changes the charge of ionisable side chains and breaks the ionic interactions that hold a protein folded (Final Topic List p.5).</li>
           <li>${tag('b')}<b>Electrophoresis.</b> At a pH above its pI a protein is net negative and moves to the anode (+). Below its pI it is net positive and moves to the cathode (−). At the pI it does not move.</li>
           <li>${tag('b')}<b>Salt bridges.</b> Ionic bonds between oppositely charged side chains, for example Lys⁺ with Asp⁻, help stabilise tertiary structure (Final Topic List p.4).</li>
         </ul>`,
@@ -269,7 +269,7 @@ export const QUIZ = [
   { id: 'q20', q: 'In an electric field, a protein at a pH above its pI moves toward:', o: ['The anode (+)', 'The cathode (−)', 'It does not move', 'Both electrodes'], a: 0,
     e: 'Above its pI the protein has lost protons and is net negative, so it moves toward the positive anode.' },
   { id: 'q21', q: 'Why does a protein precipitate most easily at its pI?', o: ['Net charge is zero, so the molecules repel less and aggregate', 'The peptide bonds break', 'The disulfide bonds reform', 'The α-helix unwinds'], a: 0,
-    e: 'With no net charge there is little electrostatic repulsion between molecules, and solubility is lowest. (Final Topic List p.4)' },
+    e: 'With no net charge there is little electrostatic repulsion between molecules, and solubility is lowest. (Final Topic List p.5)' },
   { id: 'q22', q: 'Where does glycine buffer best?', o: ['Around pH 2.34 and pH 9.60', 'Only at its pI, 5.97', 'At pH 7.4', 'It cannot buffer'], a: 0,
     e: 'A group buffers within about ±1 pH unit of its pKa. Glycine has two: 2.34 and 9.60. At the pI (5.97) it buffers poorly.' },
   { id: 'q23', q: 'On a titration curve, the pH at the middle of a plateau equals:', o: ['A pKa of that group', 'The pI', 'The pH of 50% charge', 'The equivalence point'], a: 0,

@@ -50,7 +50,7 @@ async function ask(extra) {
 }
 
 /* ---------- router ---------- */
-const ui = { tab: 'today', seg: 'note' };
+const ui = { tab: 'today', seg: 'read' };
 function go(tab, seg) {
   if (seg) ui.seg = seg;
   ui.tab = tab;
