@@ -79,7 +79,7 @@ function renderToday() {
       <div class="pips" aria-label="${dn} of 4 steps done">${SETS.map(([k, l]) => `<div class="pip ${done(k) ? 'done' : ''}"><i></i>${l}</div>`).join('')}</div>
       <button class="btn block" data-act="start">${label}${ic('arrow')}</button>
     </div>
-    <button class="line" data-act="cards"><span><b>${due} card${due === 1 ? '' : 's'} due</b><small>${due ? 'Quick review, about 3 minutes' : 'Nothing due. Come back later.'}</small></span>${ic('arrow')}</button>
+    <button class="line" data-act="cards"><span><b>${due} card${due === 1 ? '' : 's'} due</b><small>${due ? 'Quick review, about ${Math.max(1, Math.round(due / 3))} min' : 'Nothing due. Come back later.'}</small></span>${ic('arrow')}</button>
     <div class="later"><h3>Coming next</h3><ul>${NEXT_TOPICS.map((t) => `<li><b>${t.n}</b><span>${esc(t.t)}</span></li>`).join('')}</ul>
       <p class="note">Topics are added as they are built and checked against the source notes.</p></div>`;
 }
@@ -184,7 +184,7 @@ function drawQ(el = $('#segbody')) {
       <div class="danger"><button class="btn lime" data-act="next-q">${qs.i === QUIZ.length - 1 ? 'See result' : 'Next question'}${ic('arrow')}</button><button class="btn ghost" data-act="ask-q">${ic('copy')}Ask Claude</button></div>` : ''}`;
 }
 function quizEnd(score, missed) {
-  return `<div class="done-box"><div class="score">${score}/${QUIZ.length}</div><h2 style="margin-top:10px">${score === QUIZ.length ? 'Clean sweep' : score >= 3 ? 'Solid' : 'Worth another pass'}</h2>
+  return `<div class="done-box"><div class="score">${score}/${QUIZ.length}</div><h2 style="margin-top:10px">${score === QUIZ.length ? 'Clean sweep' : score >= QUIZ.length * 0.6 ? 'Solid' : 'Worth another pass'}</h2>
     ${missed.length ? `<p class="sub" style="margin-top:12px">Missed:</p><ul class="miss" style="text-align:left;display:inline-block">${missed.map((id) => `<li>${QUIZ.find((q) => q.id === id).q}</li>`).join('')}</ul>` : ''}
     <div class="danger" style="justify-content:center"><button class="btn lime" data-act="retake">Retake quiz</button><button class="btn ghost" data-act="seg" data-k="read">Review the note</button></div></div>`;
 }
@@ -200,7 +200,7 @@ function renderProgress() {
       ${row('Note', st.sets.read, 'Marked as read when you finish it.')}
       ${row('Sketch', st.sets.sketch, `${Math.min(st.moves, 99)} slider moves. Six moves complete this step.`)}
       ${row('Cards', st.sets.cards, `${seen} of ${CARDS.length} cards started.${weak.length ? ' Needs work: ' + weak.map((c) => esc(plain(c.q))).join('; ') : ''}`)}
-      ${row('Quiz', !!z, z ? `Score ${z.score} of ${QUIZ.length}.${z.missed.length ? ' Missed: ' + z.missed.map((id) => esc(QUIZ.find((q) => q.id === id).q)).join('; ') : ''}` : 'Five questions with explanations.')}
+      ${row('Quiz', !!z, z ? `Score ${z.score} of ${QUIZ.length}.${z.missed.length ? ' Missed: ' + z.missed.map((id) => esc(QUIZ.find((q) => q.id === id).q)).join('; ') : ''}` : `${QUIZ.length} questions with explanations.`)}
     </div>
     <div class="danger"><button class="btn ghost sm" data-act="export">${ic('copy')}Copy my progress</button><button class="btn warn sm" data-act="reset">Reset progress</button></div>
     <p class="note">Progress is saved on this device only.</p>`;

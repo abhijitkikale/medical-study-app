@@ -1,5 +1,5 @@
 // Offline shell. Bump VERSION when any file changes so phones pick up the update.
-const VERSION = 'rounds-v1';
+const VERSION = 'rounds-v2';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/app.js', 'js/content.js',
   'img/icon.svg', 'img/icon-192.png', 'img/icon-512.png', 'img/fig-titration.png',

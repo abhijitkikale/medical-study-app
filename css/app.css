@@ -171,3 +171,5 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
   .opt.right:hover{background:var(--ok-tint)}.opt.wrong:hover{background:var(--warn-tint)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+td .tg,th .tg{margin:0 0 0 6px;font-size:9px;padding:1px 6px;vertical-align:1px}
+.tw table{min-width:440px}
