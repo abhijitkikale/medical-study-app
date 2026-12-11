@@ -21,7 +21,7 @@ async function checkNew() {
   } catch { /* offline */ }
 }
 
-const APP_VERSION = '2026.12.14-d';
+const APP_VERSION = '2026.12.14-e';
 
 /* ---------- storage ---------- */
 const KEY = 'rounds:v1';

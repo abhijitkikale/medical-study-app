@@ -8,10 +8,15 @@ import { NQX } from './neuroqb.js';
 import { NSVG, NSVGMAP } from './neurosvg.js';
 import { nmore } from './neurolib.js';
 import { NSL, KEEP } from './neuroslides.js';
+import { NNQ } from './neuronewq.js';
+import { NNOTE, NIMGS } from './neuronotes.js';
 
 const NUMBERED = [...NS1, ...NS2, ...NS3, ...NS4];
 NUMBERED.forEach((s) => { if (NQX[s.id]) nmore(s, NQX[s.id]); });
+NUMBERED.forEach((s) => { if (NNQ[s.id]) nmore(s, NNQ[s.id]); });
 NUMBERED.forEach((s) => { if (NSL[s.id]) s.html += NSL[s.id].join(''); });
+NUMBERED.forEach((s) => { if (NNOTE[s.id]) s.html += NNOTE[s.id].join(''); });
+NUMBERED.forEach((s) => { if (NIMGS[s.id]) s.html += nfigs(NIMGS[s.id], 'Figures from the added notes'); });
 NUMBERED.forEach((s) => { if (NSVGMAP[s.id]) s.html += NSVG[NSVGMAP[s.id]]; });
 NUMBERED.forEach((s) => { const k = (NFIG[s.id] || []).filter(([f]) => KEEP.has(f)); if (k.length) s.html += nfigs(k); });
 

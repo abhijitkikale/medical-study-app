@@ -37,8 +37,8 @@ export const NFIG = {
   n35: [['p188_x3258', 'The GABA<sub>A</sub> receptor is a heteropentamer'], ['p188_x3261', 'GABA receptors: GABA<sub>A</sub> and GABA<sub>B</sub>']],
 };
 
-export const nfigs = (list) =>
-  `<details class="orig"><summary>Figures from the slides (${list.length})</summary>` +
+export const nfigs = (list, label = 'Figures from the slides') =>
+  `<details class="orig"><summary>${label} (${list.length})</summary>` +
   list.map(([f, c]) => `<figure class="fg"><img src="img/neuro/${f}.webp" alt="" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('') +
   '</details>';
 
