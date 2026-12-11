@@ -287,3 +287,46 @@ body.stroking .toast{opacity:0}
 
 .upbanner{margin:12px 0 0;padding:10px 14px;border-radius:14px;background:var(--accent);color:var(--on-accent);font:600 14px var(--display);display:flex;align-items:center;justify-content:space-between;gap:10px}.upbanner[hidden]{display:none}.upbanner button{background:var(--on-accent);color:var(--accent);border-radius:999px;padding:6px 14px;font:700 13px var(--display)}
 .brand{gap:8px}.brand .themebtn{margin-left:0}.brand .themebtn:first-of-type{margin-left:auto}
+
+/* ---- topics list, numbered sections, question banks ---- */
+.line.tp{margin-top:10px}.line.tp.cur{box-shadow:inset 0 0 0 2px var(--accent)}
+details.sec summary .stt{display:flex;align-items:center;gap:10px;min-width:0}
+details.sec summary .sr{display:flex;align-items:center;gap:10px;flex:none}
+.sn{font:800 13px var(--display);font-style:normal;min-width:30px;height:26px;padding:0 7px;border-radius:999px;background:var(--s1);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.qbadge{font:700 12px var(--display);padding:3px 9px;border-radius:999px;background:var(--s1);color:var(--muted);white-space:nowrap}
+.qbadge.some{background:var(--amber-tint);color:var(--amber)}.qbadge.part{background:var(--warn-tint);color:var(--warn)}.qbadge.full{background:var(--ok-tint);color:var(--accent-ink)}
+.qbtop{position:relative;background:var(--s1);border-radius:20px;padding:14px 16px 18px;margin:6px 0 12px;overflow:hidden}
+.qbtop b{display:block;font:700 17px var(--display)}.qbtop span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.qbtop i{position:absolute;left:0;bottom:0;height:5px;width:var(--w);background:var(--accent);transition:width .3s var(--ease)}
+.qb{background:var(--s1);border-radius:22px;padding:16px 14px 14px;margin:2px 0 20px}
+.qbh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.qbh b{font:800 17px var(--display)}.qbh span{color:var(--muted);font-size:14px}
+.bq{margin-top:16px}.bqq{font:700 17px/1.35 var(--display)}
+.opt.sm{min-height:48px;padding:11px 14px;margin-top:8px;font-size:16px;background:var(--bg)}
+.qb .why{background:var(--bg);margin-top:10px;padding:12px 14px;font-size:15px}
+/* pathway: vertical chain of steps with the enzyme and cofactor beside each arrow */
+.flow{display:flex;flex-direction:column;gap:0;margin:4px 0}
+.fs{position:relative;background:var(--s1);border-radius:16px;padding:10px 14px;margin-bottom:22px}
+.fs:last-child{margin-bottom:0}.fs b{font:700 16px var(--display)}
+.fs small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.fs:not(:last-child)::after{content:"";position:absolute;left:24px;bottom:-20px;width:2px;height:18px;background:var(--accent)}
+.fs:not(:last-child)::before{content:"";position:absolute;left:19px;bottom:-22px;border:6px solid transparent;border-top-color:var(--accent);border-bottom:0}
+@media (min-width:700px){.qb{padding:20px 22px 18px}.bqq{font-size:19px}.opt.sm{font-size:17px}.flow{flex-direction:row;flex-wrap:wrap;gap:22px 28px}.fs{margin:0;flex:1 1 150px}.fs:not(:last-child)::after{left:auto;right:-22px;bottom:50%;width:18px;height:2px}.fs:not(:last-child)::before{left:auto;right:-24px;bottom:calc(50% - 5px);border:6px solid transparent;border-left-color:var(--accent);border-right:0}}
+.fg{margin:10px 0 18px;overflow-x:auto;-webkit-overflow-scrolling:touch}.fg img{cursor:zoom-in;display:block}.fg img.zm{width:240%;max-width:none;cursor:zoom-out}.fg figcaption{font-size:13px;line-height:1.4;color:var(--muted);margin-top:6px}
+.opt.sel{background:var(--s3);box-shadow:inset 0 0 0 2px var(--accent)}.qm{display:block;margin-top:4px;font-size:13px;color:var(--muted);font-style:normal}.qchk{margin:8px 0 2px}
+.rd{margin:12px 0 18px}.syn{display:block;width:100%;max-width:540px;margin:0 auto;height:auto;background:var(--s1);border-radius:18px}
+.syn .spre{fill:var(--s2);stroke:var(--s3);stroke-width:2}.syn .spost{fill:var(--s2);stroke:var(--s3);stroke-width:2}.syn .sastro{fill:var(--s3);stroke:var(--s3);opacity:.55}
+.syn .sves{fill:var(--bg);stroke:var(--accent);stroke-width:2}.syn .sch,.syn .stp{fill:var(--accent);stroke:none}.syn .senz{fill:var(--amber);opacity:.85}
+.syn .sc{fill:var(--accent)}.syn .sk{fill:#0b0b0b;font:700 12px var(--display)}.syn .sd{fill:var(--accent)}
+.syn .sx{fill:var(--text);font:500 12px var(--body)}.syn .sm{fill:var(--muted);font:500 11.5px var(--body)}.syn .sb{fill:var(--text);font:700 13px var(--display)}
+.syn .sa{stroke:var(--accent);stroke-width:2;fill:none}.syn .sh{fill:var(--accent)}
+.rd figcaption{font-size:13px;color:var(--muted);margin:8px 2px 4px}.rdl{margin:6px 0 0;padding-left:22px;font-size:14px;line-height:1.45}.rdl li{margin:4px 0}
+
+/* Slides typed out as text */
+.sld{margin:14px 0;padding:12px 14px 4px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--s3));border-radius:12px;background:color-mix(in srgb,var(--accent) 5%,var(--s1))}
+.slh{margin:0 0 8px;font-size:.8rem;font-weight:700;letter-spacing:.02em;color:var(--acc,#c6f432);line-height:1.35}
+.sld p,.sld ul{margin:0 0 10px}
+.sld table{width:100%}
+.sld .tw,.sld .tbl{overflow-x:auto}
+.syn .bx,.syn .br,.syn .bxm{fill:var(--bg);stroke-width:1.5}.syn .bx{stroke:var(--accent)}.syn .br{stroke:var(--amber)}.syn .bxm{stroke:var(--muted)}
+.syn .bt{fill:var(--text);font:600 11.5px var(--body);text-anchor:middle}
+.syn .scl{fill:none;stroke:var(--s3);stroke-width:1.5;stroke-dasharray:4 4}.syn .sz{fill:var(--muted);font:700 10px var(--display);letter-spacing:.08em}

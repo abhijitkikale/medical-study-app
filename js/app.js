@@ -1,4 +1,5 @@
-import { TOPIC, CARDS, QUIZ, AA, NEXT_TOPICS } from './content.js';
+import { AMINO_TOPIC, AMINO_CARDS, AMINO_QUIZ, AA } from './content.js';
+import { NEURO } from './neuro.js';
 import { mountInk, setDrawing, isDrawing, tool, COLORS, undo, clearAll, hasInk } from './ink.js';
 
 /* ---------- screen fit: phones in "desktop site" mode, tablets, laptops ---------- */
@@ -20,11 +21,11 @@ async function checkNew() {
   } catch { /* offline */ }
 }
 
-const APP_VERSION = '2026.12.12-c';
+const APP_VERSION = '2026.12.14-c';
 
 /* ---------- storage ---------- */
 const KEY = 'rounds:v1';
-const blank = () => ({ activity: {}, sets: { read: false, sketch: false, cards: false, quiz: null }, cards: {}, moves: 0 });
+const blank = () => ({ activity: {}, sets: { read: false, sketch: false, cards: false, quiz: null }, cards: {}, moves: 0, qb: {}, t: {}, cur: 'bc-neuro' });
 let st = blank();
 try { st = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* start fresh */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode */ } };
@@ -46,10 +47,21 @@ const streak = () => {
   while (st.activity[dkey(d)]) { n++; d.setDate(d.getDate() - 1); }
   return n;
 };
-const SETS = [['read', 'Note'], ['sketch', 'Sketch'], ['cards', 'Cards'], ['quiz', 'Quiz']];
-const done = (k) => (k === 'quiz' ? !!st.sets.quiz : !!st.sets[k]);
+/* ---------- topics: bc-02 keeps its progress at the top level of storage; others live under st.t ---------- */
+const TOPICS = [
+  { id: 'bc-neuro', topic: NEURO.topic, cards: NEURO.cards, quiz: NEURO.quiz, sets: [['read', 'Note'], ['cards', 'Cards'], ['quiz', 'Quiz']] },
+  { id: 'bc-02', topic: AMINO_TOPIC, cards: AMINO_CARDS, quiz: AMINO_QUIZ, sets: [['read', 'Note'], ['sketch', 'Sketch'], ['cards', 'Cards'], ['quiz', 'Quiz']] },
+];
+let TOPIC, CARDS, QUIZ, SETS, CURID;
+function setTopic(id) {
+  const t = TOPICS.find((x) => x.id === id) || TOPICS[0];
+  CURID = t.id; TOPIC = t.topic; CARDS = t.cards; QUIZ = t.quiz; SETS = t.sets;
+}
+const ts = (id = CURID) => (id === 'bc-02' ? st : (st.t[id] ||= { sets: { read: false, cards: false, quiz: null }, cards: {}, moves: 0, qb: {} }));
+setTopic(st.cur);
+const done = (k) => (k === 'quiz' ? !!ts().sets.quiz : !!ts().sets[k]);
 const nextSet = () => (SETS.find(([k]) => !done(k)) || SETS[0])[0];
-const dueCards = () => CARDS.filter((c) => !st.cards[c.id] || st.cards[c.id].due <= Date.now());
+const dueCards = () => CARDS.filter((c) => !ts().cards[c.id] || ts().cards[c.id].due <= Date.now());
 
 function toast(msg, href) {
   const t = $('#toast');
@@ -62,10 +74,11 @@ async function copy(text) {
     document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* no-op */ } a.remove(); return ok;
   }
 }
+const tlabel = () => TOPIC.label || 'topic ' + TOPIC.number;
 const plain = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
 function askPrompt(extra) {
   const notes = TOPIC.sections.map((s) => `## ${s.title}\n${plain(s.html)}`).join('\n\n');
-  return `Act as a university professor of medical biochemistry teaching second-year medical students. Answer at full professor depth with mechanisms, numbers and clinical correlation.\n\nTopic: ${TOPIC.subject} topic ${TOPIC.number}, ${TOPIC.full}.\n\n${extra}\n\nRules: base your answer on the course-note passages below and cite them (file and page). Say clearly when something is not covered by the passages, and label any added textbook content "Beyond the notes". If the notes seem wrong, say so.\n\nSources: ${TOPIC.sources.join('; ')}.\n\nPassages:\n${notes}`;
+  return `Act as a university professor of medical biochemistry teaching second-year medical students. Answer at full professor depth with mechanisms, numbers and clinical correlation.\n\nTopic: ${TOPIC.subject}, ${tlabel()}, ${TOPIC.full}.\n\n${extra}\n\nRules: base your answer on the course-note passages below and cite them (file and page). Say clearly when something is not covered by the passages, and label any added textbook content "Beyond the notes". If the notes seem wrong, say so.\n\nSources: ${TOPIC.sources.join('; ')}.\n\nPassages:\n${notes}`;
 }
 async function ask(extra) {
   const ok = await copy(askPrompt(extra));
@@ -92,7 +105,7 @@ function renderToday() {
   const days = 'MTWTFSS'.split('').map((l, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); const k = dkey(d);
     return `<div class="day ${st.activity[k] ? 'on' : ''} ${k === dkey() ? 'today' : ''}"><i>${st.activity[k] ? ic('check') : ''}</i>${l}</div>`; }).join('');
   const dn = SETS.filter(([k]) => done(k)).length; const due = dueCards().length;
-  const label = dn === 0 ? 'Start studying' : dn === 4 ? 'Go again' : 'Continue';
+  const label = dn === 0 ? 'Start studying' : dn === SETS.length ? 'Go again' : 'Continue';
   $('#s-today').innerHTML = `
     <div class="brand"><b>R</b>Rounds<button class="themebtn" data-act="update">Update</button><button class="themebtn" data-act="theme">${document.documentElement.dataset.theme === 'light' ? 'Dark mode' : 'Light mode'}</button></div>
     <div class="upbanner" id="upbanner" hidden>A new version is ready. <button data-act="update">Update now</button></div>
@@ -101,19 +114,20 @@ function renderToday() {
     <div class="week" aria-label="This week">${days}</div>
     <div class="hero">
       <h2>${esc(TOPIC.title)}</h2>
-      <p>${esc(TOPIC.subject)} · topic ${TOPIC.number} · about ${TOPIC.minutes} min</p>
-      <div class="pips" aria-label="${dn} of 4 steps done">${SETS.map(([k, l]) => `<div class="pip ${done(k) ? 'done' : ''}"><i></i>${l}</div>`).join('')}</div>
+      <p>${esc(TOPIC.subject)} · ${esc(tlabel())} · about ${TOPIC.minutes} min</p>
+      <div class="pips" aria-label="${dn} of ${SETS.length} steps done">${SETS.map(([k, l]) => `<div class="pip ${done(k) ? 'done' : ''}"><i></i>${l}</div>`).join('')}</div>
       <button class="btn block" data-act="start">${label}${ic('arrow')}</button>
     </div>
     <button class="line" data-act="cards"><span><b>${due} card${due === 1 ? '' : 's'} due</b><small>${due ? `Quick review, about ${Math.max(1, Math.round(due / 3))} min` : 'Nothing due. Come back later.'}</small></span>${ic('arrow')}</button>
-    <div class="later"><h3>Coming next</h3><ul>${NEXT_TOPICS.map((t) => `<li><b>${t.n}</b><span>${esc(t.t)}</span></li>`).join('')}</ul>
-      <p class="note">Topics are added as they are built and checked against the source notes.</p></div>`;
+    <div class="later"><h3>Topics</h3>${TOPICS.map((t) => { const z = ts(t.id), n = t.sets.filter(([k]) => (k === 'quiz' ? !!z.sets.quiz : !!z.sets[k])).length;
+      return `<button class="line tp ${t.id === CURID ? 'cur' : ''}" data-act="topic" data-id="${t.id}"><span><b>${esc(t.topic.title)}</b><small>${esc(t.topic.label || 'topic ' + t.topic.number)} · ${n} of ${t.sets.length} steps${t.id === CURID ? ' · open now' : ''}</small></span>${ic('arrow')}</button>`; }).join('')}
+      <p class="note">Topics are added one at a time, once each is built and checked against the source notes.</p></div>`;
 }
 
 /* ---------- topic ---------- */
 function renderTopic() {
   $('#s-topic').innerHTML = `
-    <div class="brand">${esc(TOPIC.subject)} · topic ${TOPIC.number}</div>
+    <div class="brand">${esc(TOPIC.subject)} · ${esc(tlabel())}</div>
     <h1 style="margin-top:14px">${esc(TOPIC.title)}</h1>
     <p class="full">${esc(TOPIC.full)}</p>
     <div class="seg" role="tablist">${SETS.map(([k, l]) => `<button role="tab" data-seg="${k}" aria-selected="${ui.seg === k}">${l}${done(k) ? '<span class="dn" title="done"></span>' : ''}</button>`).join('')}</div>
@@ -121,18 +135,40 @@ function renderTopic() {
   renderSeg();
 }
 function renderSeg() {
+  if (!SETS.some(([k]) => k === ui.seg)) ui.seg = 'read';
   if (ui.seg !== 'read') { setDrawing(false); }
   drawTools();
   document.querySelectorAll('#s-topic .seg button').forEach((b) => b.setAttribute('aria-selected', b.dataset.seg === ui.seg));
   ({ read: segNote, sketch: segSketch, cards: segCards, quiz: segQuiz })[ui.seg]($('#segbody'));
 }
 function segNote(el) {
-  el.innerHTML = TOPIC.sections.map((s) => `<details class="sec" data-sid="${s.id}" ${s.open ? 'open' : ''}><summary>${esc(s.title)}${ic('chev')}</summary><div class="body">${s.html}</div></details>`).join('') +
+  el.innerHTML = qbHead() + TOPIC.sections.map((s) => `<details class="sec" data-sid="${s.id}" ${s.open ? 'open' : ''}><summary><span class="stt">${s.num ? `<i class="sn">${s.num}</i>` : ''}${esc(s.title)}</span><span class="sr">${badge(s)}${ic('chev')}</span></summary><div class="body">${s.html}</div>${s.qb ? qbHtml(s) : ''}</details>`).join('') +
     `<p class="src" style="margin-top:14px">Sources: ${TOPIC.sources.join(' · ')}</p>
-     <div class="danger"><button class="btn lime" data-act="finish-read" ${st.sets.read ? 'disabled' : ''}>${st.sets.read ? 'Note done' : 'Mark note as read'}${ic('check')}</button>
+     <div class="danger"><button class="btn lime" data-act="finish-read" ${ts().sets.read ? 'disabled' : ''}>${ts().sets.read ? 'Note done' : 'Mark note as read'}${ic('check')}</button>
      <button class="btn ghost" data-act="ask-topic">${ic('copy')}Ask Claude</button></div>`;
   mountInk(el); drawTools();
 }
+
+/* ---------- question bank under each section ---------- */
+const qbMap = () => (ts().qb ||= {});
+const qSel = {};
+const qOk = (q, p) => (q.multi ? Array.isArray(p) && p.length === q.a.length && p.every((v, i) => v === q.a[i]) : p === q.a);
+function qbStat(s) { const m = qbMap(); let got = 0, right = 0; s.qb.forEach((q) => { if (m[q.id] !== undefined) { got++; if (qOk(q, m[q.id])) right++; } }); return { got, right, total: s.qb.length }; }
+function badge(s) { if (!s.qb) return ''; const { got, right, total } = qbStat(s);
+  return `<span class="qbadge ${got === total ? (right === total ? 'full' : 'part') : got ? 'some' : ''}">${got ? `${right}/${total}` : `${total} Qs`}</span>`; }
+function qbHead() { const all = TOPIC.sections.filter((s) => s.qb); if (!all.length) return '';
+  const m = qbMap(); let ans = 0, ok = 0, tot = 0, secs = 0; all.forEach((s) => { const z = qbStat(s); ans += z.got; ok += z.right; tot += z.total; if (z.got === z.total) secs++; });
+  return `<div class="qbtop"><b>${secs} of ${all.length} sections checked</b><span>${ans} of ${tot} questions answered${ans ? `, ${ok} right` : ''}. Answer the questions under each section before you move on.</span><i style="--w:${(ans / tot) * 100}%"></i></div>`; }
+function qbHtml(s) { const m = qbMap(), { got, right, total } = qbStat(s);
+  return `<div class="qb" data-sid="${s.id}"><div class="qbh"><b>Check yourself</b><span>${got === total ? `${right} of ${total} right` : `${got} of ${total} answered`}</span></div>${s.qb.map((q, qi) => { const p = m[q.id];
+    const mu = q.multi, sel = qSel[q.id] || [];
+    const st = (i) => (p === undefined ? (mu && sel.includes(i) ? 'sel' : '') : mu ? (q.a.includes(i) ? 'right' : p.includes(i) ? 'wrong' : '') : i === q.a ? 'right' : i === p ? 'wrong' : '');
+    const mk = (i) => (p === undefined ? '' : mu ? (q.a.includes(i) ? '<span class="m">Correct</span>' : p.includes(i) ? '<span class="m">Not this</span>' : '') : i === q.a ? '<span class="m">Correct</span>' : p === i ? '<span class="m">Not this</span>' : '');
+    return `<div class="bq"><p class="bqq">${qi + 1}. ${q.q}</p>${q.o.map((o, i) => `<button class="opt sm ${st(i)}" data-act="${mu ? 'qb-t' : 'qb'}" data-sid="${s.id}" data-qid="${q.id}" data-i="${i}" ${p !== undefined ? 'disabled' : ''}>${o}${mk(i)}</button>`).join('')}${mu && p === undefined ? `<button class="btn sm qchk" data-act="qb-chk" data-sid="${s.id}" data-qid="${q.id}" ${sel.length ? '' : 'disabled'}>Check my answer</button>` : ''}${p !== undefined ? `<div class="why"><b>${qOk(q, p) ? 'Right.' : 'Not quite.'}</b> ${q.e}</div>` : ''}</div>`; }).join('')}
+    ${got ? `<div class="danger"><button class="btn ghost sm" data-act="qb-reset" data-sid="${s.id}">Try this section again</button></div>` : ''}</div>`; }
+function qbRedraw(sid) { const s = TOPIC.sections.find((x) => x.id === sid), d = document.querySelector(`details.sec[data-sid="${sid}"]`); if (!d) return;
+  d.querySelector('.qb').outerHTML = qbHtml(s); d.querySelector('.qbadge').outerHTML = badge(s);
+  const t = document.querySelector('.qbtop'); if (t) t.outerHTML = qbHead(); }
 
 function drawTools() {
   const el = $('#inktools'), fab = $('#penfab'), on = isDrawing();
@@ -152,6 +188,7 @@ function drawTools() {
      <button class="tb done" data-act="pen">Done</button>`;
 }
 
+document.addEventListener('click', (e) => { const im = e.target.closest && e.target.closest('.fg img'); if (im) im.classList.toggle('zm'); });
 document.addEventListener('pointerup', () => document.body.classList.remove('stroking'), true);
 document.addEventListener('pointercancel', () => document.body.classList.remove('stroking'), true);
 
@@ -193,7 +230,7 @@ function segSketch(el) {
     $('#chart').innerHTML = g;
   };
   sel.onchange = () => { draw(); touch(); }; rng.oninput = () => { draw(); touch(); }; draw();
-  const touch = () => { st.moves++; if (st.moves >= 6 && !st.sets.sketch) { st.sets.sketch = true; mark(); save(); toast('Sketch step done'); refreshSeg(); } else save(); };
+  const touch = () => { ts().moves++; if (ts().moves >= 6 && !ts().sets.sketch) { ts().sets.sketch = true; mark(); save(); toast('Sketch step done'); refreshSeg(); } else save(); };
 }
 const refreshSeg = () => document.querySelectorAll('#s-topic .seg button').forEach((b) => { const k = b.dataset.seg; b.querySelector('.dn')?.remove(); if (done(k)) b.insertAdjacentHTML('beforeend', '<span class="dn" title="done"></span>'); });
 
@@ -203,7 +240,7 @@ const BOX = [0.007, 1, 2, 4, 8, 16, 32]; // days; box 0 = 10 minutes
 function segCards(el) { cs.queue = dueCards().map((c) => c.id); cs.flipped = false; cs.seen = 0; drawCard(el); }
 function drawCard(el = $('#segbody')) {
   if (!cs.queue.length) {
-    const next = Math.min(...CARDS.map((c) => (st.cards[c.id] ? st.cards[c.id].due : Infinity)));
+    const next = Math.min(...CARDS.map((c) => (ts().cards[c.id] ? ts().cards[c.id].due : Infinity)));
     const when = isFinite(next) && next > Date.now() ? `Next card is due ${next - Date.now() < 36e5 ? 'in under an hour' : next - Date.now() < 864e5 ? 'later today' : 'in ' + Math.round((next - Date.now()) / 864e5) + ' days'}.` : '';
     el.innerHTML = `<div class="done-box"><h2>${cs.seen ? 'Deck done' : 'Nothing due'}</h2><p class="sub">${cs.seen ? `You reviewed ${cs.seen} card${cs.seen === 1 ? '' : 's'}.` : ''} ${when}</p><div class="danger" style="justify-content:center"><button class="btn lime" data-act="seg" data-k="quiz">Take the quiz${ic('arrow')}</button></div></div>`; return;
   }
@@ -213,17 +250,17 @@ function drawCard(el = $('#segbody')) {
     ${cs.flipped ? `<div class="acts"><button class="btn warn" data-act="again">Again</button><button class="btn lime" data-act="good">Got it${ic('check')}</button></div>` : `<div class="acts"><button class="btn ghost" style="grid-column:1/-1" data-act="flip">${ic('flip')}Show answer</button></div>`}</div>`;
 }
 function rate(good) {
-  const id = cs.queue.shift(); const r = st.cards[id] || { box: 0, lapses: 0 };
+  const id = cs.queue.shift(); const r = ts().cards[id] || { box: 0, lapses: 0 };
   if (good) r.box = Math.min(r.box + 1, BOX.length - 1); else { r.box = 0; r.lapses = (r.lapses || 0) + 1; cs.queue.push(id); }
-  r.due = Date.now() + BOX[r.box] * 864e5; st.cards[id] = r; cs.seen++; cs.flipped = false; mark();
-  if (!cs.queue.length && CARDS.every((c) => st.cards[c.id]) && !st.sets.cards) { st.sets.cards = true; toast('Cards step done'); refreshSeg(); }
+  r.due = Date.now() + BOX[r.box] * 864e5; ts().cards[id] = r; cs.seen++; cs.flipped = false; mark();
+  if (!cs.queue.length && CARDS.every((c) => ts().cards[c.id]) && !ts().sets.cards) { ts().sets.cards = true; toast('Cards step done'); refreshSeg(); }
   save(); drawCard();
 }
 
 /* quiz */
 const qs = { i: 0, picked: null, res: [] };
 function segQuiz(el) {
-  if (st.sets.quiz && !qs.live) { const z = st.sets.quiz; el.innerHTML = quizEnd(z.score, z.missed); return; }
+  if (ts().sets.quiz && !qs.live) { const z = ts().sets.quiz; el.innerHTML = quizEnd(z.score, z.missed); return; }
   qs.live = true; drawQ(el);
 }
 function drawQ(el = $('#segbody')) {
@@ -242,16 +279,23 @@ function quizEnd(score, missed) {
 }
 
 /* ---------- progress ---------- */
+function checksRow() {
+  const all = TOPIC.sections.filter((s) => s.qb); if (!all.length) return '';
+  let ans = 0, tot = 0; const weak = [];
+  all.forEach((s) => { const z = qbStat(s); ans += z.got; tot += z.total; if (z.got && z.right < z.got) weak.push(`${s.num}. ${esc(s.title)} (${z.right}/${z.got})`); });
+  return `<div class="rowp"><b>Section checks</b><span class="st ${ans === tot ? 'ok' : 'no'}">${ans === tot ? 'Done' : `${ans} of ${tot}`}</span><small>Questions under each note section.${weak.length ? ' Revisit: ' + weak.join('; ') : ''}</small></div>`;
+}
 function renderProgress() {
-  const seen = CARDS.filter((c) => st.cards[c.id]).length, weak = CARDS.filter((c) => (st.cards[c.id]?.lapses || 0) > 0);
-  const z = st.sets.quiz;
+  const seen = CARDS.filter((c) => ts().cards[c.id]).length, weak = CARDS.filter((c) => (ts().cards[c.id]?.lapses || 0) > 0);
+  const z = ts().sets.quiz;
   const row = (t, ok, s) => `<div class="rowp"><b>${t}</b><span class="st ${ok ? 'ok' : 'no'}">${ok ? 'Done' : 'Not yet'}</span><small>${s}</small></div>`;
-  $('#s-progress').innerHTML = `<div class="brand">${esc(TOPIC.subject)} · topic ${TOPIC.number}</div><h1 style="margin-top:14px">Progress</h1>
-    <p class="sub">${SETS.filter(([k]) => done(k)).length} of 4 steps done. ${streak()} day streak.</p>
+  $('#s-progress').innerHTML = `<div class="brand">${esc(TOPIC.subject)} · ${esc(tlabel())}</div><h1 style="margin-top:14px">Progress</h1>
+    <p class="sub">${esc(TOPIC.title)}: ${SETS.filter(([k]) => done(k)).length} of ${SETS.length} steps done. ${streak()} day streak.</p>
     <div class="rows">
-      ${row('Note', st.sets.read, 'Marked as read when you finish it.')}
-      ${row('Sketch', st.sets.sketch, `${Math.min(st.moves, 99)} slider moves. Six moves complete this step.`)}
-      ${row('Cards', st.sets.cards, `${seen} of ${CARDS.length} cards started.${weak.length ? ' Needs work: ' + weak.map((c) => esc(plain(c.q))).join('; ') : ''}`)}
+      ${row('Note', ts().sets.read, 'Marked as read when you finish it.')}
+      ${SETS.some(([k]) => k === 'sketch') ? row('Sketch', ts().sets.sketch, `${Math.min(ts().moves, 99)} slider moves. Six moves complete this step.`) : ''}
+      ${checksRow()}
+      ${row('Cards', ts().sets.cards, `${seen} of ${CARDS.length} cards started.${weak.length ? ' Needs work: ' + weak.map((c) => esc(plain(c.q))).join('; ') : ''}`)}
       ${row('Quiz', !!z, z ? `Score ${z.score} of ${QUIZ.length}.${z.missed.length ? ' Missed: ' + z.missed.map((id) => esc(QUIZ.find((q) => q.id === id).q)).join('; ') : ''}` : `${QUIZ.length} questions with explanations.`)}
     </div>
     <div class="updrow"><button class="btn lime sm" data-act="update">Check for updates</button><span class="hint">Version ${APP_VERSION}</span></div>
@@ -274,10 +318,17 @@ document.addEventListener('click', async (e) => {
   else if (act === 'ink-finger') { tool.finger = !tool.finger; drawTools(); toast(tool.finger ? 'Your finger draws now.' : 'Your finger scrolls; a stylus draws.'); }
   else if (act === 'ink-clear') { if (hasInk() && confirm('Erase all your pen marks on the notes?')) { clearAll(); toast('Pen marks erased.'); } }
   else if (act === 'theme') { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('rounds:theme', t); } catch { /* private mode */ } $('meta[name=theme-color]').content = t === 'light' ? '#f2f4f6' : '#0e1013'; renderToday(); }
+  else if (act === 'qb') { const s = TOPIC.sections.find((x) => x.id === a.dataset.sid), q = s.qb.find((x) => x.id === a.dataset.qid), m = qbMap();
+    if (m[q.id] === undefined) { m[q.id] = +a.dataset.i; mark(); save(); qbRedraw(s.id); } }
+  else if (act === 'qb-t') { const k = a.dataset.qid, i = +a.dataset.i, v = (qSel[k] ||= []); const at = v.indexOf(i); if (at < 0) v.push(i); else v.splice(at, 1); a.classList.toggle('sel');
+    const c = a.parentElement.querySelector('.qchk'); if (c) c.disabled = !v.length; }
+  else if (act === 'qb-chk') { const s = TOPIC.sections.find((x) => x.id === a.dataset.sid), k = a.dataset.qid, m = qbMap(), v = qSel[k] || []; if (v.length && m[k] === undefined) { m[k] = [...v].sort((p, q) => p - q); delete qSel[k]; mark(); save(); qbRedraw(s.id); } }
+  else if (act === 'qb-reset') { const s = TOPIC.sections.find((x) => x.id === a.dataset.sid), m = qbMap(); s.qb.forEach((q) => { delete m[q.id]; delete qSel[q.id]; }); save(); qbRedraw(s.id); }
+  else if (act === 'topic') { st.cur = a.dataset.id; save(); setTopic(st.cur); qs.live = false; qs.i = 0; qs.picked = null; qs.res = []; ui.seg = 'read'; setDrawing(false); renderToday(); scrollTo({ top: 0 }); }
   else if (act === 'start') go('topic', nextSet());
   else if (act === 'cards') go('topic', 'cards');
   else if (act === 'seg') { ui.seg = a.dataset.k; qs.live = false; renderTopic(); scrollTo({ top: 0 }); }
-  else if (act === 'finish-read') { st.sets.read = true; mark(); save(); toast('Note step done'); renderTopic(); }
+  else if (act === 'finish-read') { ts().sets.read = true; mark(); save(); toast('Note step done'); renderTopic(); }
   else if (act === 'ask-topic') ask('My question: explain the key ideas of this topic as if for an oral exam, then give me three tricky questions to test me.');
   else if (act === 'ask-sketch') ask('My question: walk me through how the net charge of lysine and aspartate changes from pH 0 to 14, and how to read the pI off a titration curve.');
   else if (act === 'flip') { cs.flipped = !cs.flipped; drawCard(); }
@@ -287,10 +338,10 @@ document.addEventListener('click', async (e) => {
   else if (act === 'next-q') {
     if (qs.i < QUIZ.length - 1) { qs.i++; qs.picked = null; drawQ(); }
     else { const missed = QUIZ.filter((_, i) => !qs.res[i]).map((q) => q.id); const score = QUIZ.length - missed.length;
-      st.sets.quiz = { score, missed }; save(); qs.live = false; qs.i = 0; qs.picked = null; qs.res = []; refreshSeg(); $('#segbody').innerHTML = quizEnd(score, missed); toast('Quiz step done'); }
+      ts().sets.quiz = { score, missed }; save(); qs.live = false; qs.i = 0; qs.picked = null; qs.res = []; refreshSeg(); $('#segbody').innerHTML = quizEnd(score, missed); toast('Quiz step done'); }
   }
   else if (act === 'ask-q') { const q = QUIZ[qs.i]; ask(`My question: I was asked "${q.q}" with options ${q.o.map((o, i) => `${i + 1}) ${o}`).join(' ')}. I chose option ${qs.picked + 1}. Explain the correct reasoning step by step and why each wrong option is wrong.`); }
-  else if (act === 'retake') { st.sets.quiz = null; save(); qs.i = 0; qs.picked = null; qs.res = []; qs.live = true; refreshSeg(); drawQ(); }
+  else if (act === 'retake') { ts().sets.quiz = null; save(); qs.i = 0; qs.picked = null; qs.res = []; qs.live = true; refreshSeg(); drawQ(); }
   else if (act === 'export') { copy(JSON.stringify(st, null, 1)).then((ok) => toast(ok ? 'Progress copied.' : 'Could not copy.')); }
   else if (act === 'update') {
     toast('Checking…');
@@ -301,7 +352,7 @@ document.addEventListener('click', async (e) => {
     } catch { /* offline or unsupported: reload anyway */ }
     location.replace(location.pathname + '?u=' + Date.now() + location.hash);
   }
-  else if (act === 'reset') { if (confirm('Reset all progress on this device?')) { st = blank(); save(); renderProgress(); toast('Progress reset.'); } }
+  else if (act === 'reset') { if (confirm('Reset all progress on this device?')) { st = blank(); save(); setTopic(st.cur); renderProgress(); toast('Progress reset.'); } }
 });
 
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

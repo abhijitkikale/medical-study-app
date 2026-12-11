@@ -4,7 +4,7 @@ import { P } from './pages.js';
 const T = (k) => ({ n: 'From the notes', b: 'Beyond the notes', c: 'Check this' }[k]);
 const tag = (k) => `<span class="tg ${k}">${T(k)}</span>`;
 
-export const TOPIC = {
+export const AMINO_TOPIC = {
   id: 'bc-02',
   subject: 'Biochemistry',
   number: 2,
@@ -202,7 +202,7 @@ export const TOPIC = {
   ],
 };
 
-export const CARDS = [
+export const AMINO_CARDS = [
   { id: 'c1', q: 'Net charge of a neutral amino acid at pH 1?', a: '+1. Both groups protonated: –NH₃⁺ and –COOH.' },
   { id: 'c2', q: 'Which pKa values do you average for an acidic amino acid\'s pI?', a: 'pK₁ and pK<sub>R</sub>, the two lowest. Never all three.' },
   { id: 'c3', q: 'Below its pI, which electrode does a protein move toward?', a: 'The cathode (−). Net positive. Above the pI it goes to the anode (+).' },
@@ -227,7 +227,7 @@ export const CARDS = [
   { id: 'c22', q: 'Net charge of a neutral amino acid below its pI?', a: 'Positive. Above its pI it is negative.' },
 ];
 
-export const QUIZ = [
+export const AMINO_QUIZ = [
   { id: 'q1', q: 'Which describes glycine at pH 7?', o: ['Net charge +1, because the amino group is protonated', 'A zwitterion: –NH₃⁺ and –COO⁻, net charge 0', 'Net charge −1, because the carboxyl is deprotonated', 'Uncharged: it has no ionised groups'], a: 1,
     e: 'pH 7 is above pK₁ (2.34) and below pK₂ (9.60), so both groups are ionised, +1 and −1, cancelling. The last option is the trap: net zero is not the same as no charge.' },
   { id: 'q2', q: 'Using the course values for aspartate (2.09, 3.86, 9.82), its pI is closest to:', o: ['2.98', '5.26', '5.96', '6.84'], a: 0,
