@@ -330,3 +330,5 @@ details.sec summary .sr{display:flex;align-items:center;gap:10px;flex:none}
 .syn .bx,.syn .br,.syn .bxm{fill:var(--bg);stroke-width:1.5}.syn .bx{stroke:var(--accent)}.syn .br{stroke:var(--amber)}.syn .bxm{stroke:var(--muted)}
 .syn .bt{fill:var(--text);font:600 11.5px var(--body);text-anchor:middle}
 .syn .scl{fill:none;stroke:var(--s3);stroke-width:1.5;stroke-dasharray:4 4}.syn .sz{fill:var(--muted);font:700 10px var(--display);letter-spacing:.08em}
+
+.hero h2{overflow-wrap:anywhere}@media (max-width:899px){.hero h2{font-size:32px}}

@@ -1,5 +1,5 @@
 // Offline shell. Bump VERSION when any file changes so phones pick up the update.
-const VERSION = 'rounds-v24';
+const VERSION = 'rounds-v26';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/app.js', 'js/content.js', 'js/pages.js', 'js/ink.js', 'js/neurolib.js', 'js/neuro.js', 'js/neuro1.js', 'js/neuro2.js', 'js/neuro3.js', 'js/neuro4.js', 'js/neuroextra.js',
   'js/neuroslides.js', 'js/neuroqb.js', 'js/neurosvg.js',
@@ -16,7 +16,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request).then((r) => {
+    fetch(e.request, { cache: 'no-cache' }).then((r) => {
       const copy = r.clone();
       caches.open(VERSION).then((c) => c.put(e.request, copy));
       return r;

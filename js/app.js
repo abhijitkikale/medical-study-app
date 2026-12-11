@@ -16,12 +16,12 @@ setTimeout(() => checkNew(), 1500);
 async function checkNew() {
   try {
     const t = await (await fetch('js/app.js?v=' + Date.now(), { cache: 'no-store' })).text();
-    const m = t.match(/APP_VERSION = '([^']+)'/);
+    const m = t.match(/APP_VERSION\s*=\s*'(\d[^']*)'/);
     if (m && m[1] !== APP_VERSION) document.querySelectorAll('#upbanner').forEach((b) => { b.hidden = false; });
   } catch { /* offline */ }
 }
 
-const APP_VERSION = '2026.12.14-c';
+const APP_VERSION = '2026.12.14-d';
 
 /* ---------- storage ---------- */
 const KEY = 'rounds:v1';
@@ -349,6 +349,10 @@ document.addEventListener('click', async (e) => {
       const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
       await Promise.all(regs.map((r) => r.unregister()));
       if (window.caches) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+      // The browser's own HTTP cache can still hold old scripts for a few minutes: refetch them past it.
+      const sw = await (await fetch('sw.js?u=' + Date.now(), { cache: 'no-store' })).text();
+      const list = [...sw.matchAll(/'((?:js|css)\/[^']+|index\.html)'/g)].map((m) => m[1]);
+      await Promise.all(list.map((f) => fetch(f, { cache: 'reload' }).catch(() => {})));
     } catch { /* offline or unsupported: reload anyway */ }
     location.replace(location.pathname + '?u=' + Date.now() + location.hash);
   }
