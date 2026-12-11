@@ -279,8 +279,11 @@ html.wide .seg{max-width:1100px}
 .penfab[hidden]{display:none}.penfab:active{transform:scale(.94)}
 html.wide .penfab{bottom:24px}
 .inktools{transition:opacity .15s var(--ease,ease-out)}
-body.stroking .inktools{opacity:.08;pointer-events:none}
+body.stroking .inktools{opacity:.15}
 body.stroking .toast{opacity:0}
 .inktools.mini{left:auto;right:14px;transform:none;padding:4px;border-radius:50%;width:auto}
 .inktools .dot{display:block;width:22px;height:22px;border-radius:50%}
 .inktools .tb svg{width:22px;height:22px}
+
+.upbanner{margin:12px 0 0;padding:10px 14px;border-radius:14px;background:var(--accent);color:var(--on-accent);font:600 14px var(--display);display:flex;align-items:center;justify-content:space-between;gap:10px}.upbanner[hidden]{display:none}.upbanner button{background:var(--on-accent);color:var(--accent);border-radius:999px;padding:6px 14px;font:700 13px var(--display)}
+.brand{gap:8px}.brand .themebtn{margin-left:0}.brand .themebtn:first-of-type{margin-left:auto}

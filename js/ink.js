@@ -97,7 +97,7 @@ function attach(L) {
     }
     cur = null;
   };
-  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('lostpointercapture', end);
   cv.addEventListener('contextmenu', (e) => { if (drawing) e.preventDefault(); });
 }
 

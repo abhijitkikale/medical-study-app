@@ -10,8 +10,17 @@ function fit() {
   root.classList.toggle('wide', innerWidth / z >= 900);
 }
 addEventListener('resize', fit); fit();
+setTimeout(() => checkNew(), 1500);
 
-const APP_VERSION = '2026.12.12-b';
+async function checkNew() {
+  try {
+    const t = await (await fetch('js/app.js?v=' + Date.now(), { cache: 'no-store' })).text();
+    const m = t.match(/APP_VERSION = '([^']+)'/);
+    if (m && m[1] !== APP_VERSION) document.querySelectorAll('#upbanner').forEach((b) => { b.hidden = false; });
+  } catch { /* offline */ }
+}
+
+const APP_VERSION = '2026.12.12-c';
 
 /* ---------- storage ---------- */
 const KEY = 'rounds:v1';
@@ -85,7 +94,8 @@ function renderToday() {
   const dn = SETS.filter(([k]) => done(k)).length; const due = dueCards().length;
   const label = dn === 0 ? 'Start studying' : dn === 4 ? 'Go again' : 'Continue';
   $('#s-today').innerHTML = `
-    <div class="brand"><b>R</b>Rounds<button class="themebtn" data-act="theme">${document.documentElement.dataset.theme === 'light' ? 'Dark mode' : 'Light mode'}</button></div>
+    <div class="brand"><b>R</b>Rounds<button class="themebtn" data-act="update">Update</button><button class="themebtn" data-act="theme">${document.documentElement.dataset.theme === 'light' ? 'Dark mode' : 'Light mode'}</button></div>
+    <div class="upbanner" id="upbanner" hidden>A new version is ready. <button data-act="update">Update now</button></div>
     <h1 style="margin-top:18px">Today</h1>
     <div class="streak"><b>${n}</b><span>${n === 0 ? 'day streak. Finish one step to start one.' : n === 1 ? 'day streak' : 'day streak'}</span></div>
     <div class="week" aria-label="This week">${days}</div>
@@ -141,6 +151,9 @@ function drawTools() {
      <button class="tb" data-act="ink-mini" aria-label="Hide tools">${ic('arrow')}</button>
      <button class="tb done" data-act="pen">Done</button>`;
 }
+
+document.addEventListener('pointerup', () => document.body.classList.remove('stroking'), true);
+document.addEventListener('pointercancel', () => document.body.classList.remove('stroking'), true);
 
 document.addEventListener('ink-stylus', () => { drawTools(); toast('Stylus found. It draws; your finger scrolls.'); });
 
