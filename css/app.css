@@ -208,7 +208,7 @@ td .tg,th .tg{margin:0 0 0 6px;font-size:9px;padding:1px 6px;vertical-align:1px}
 .pg .slide{background:#fff;border:1px solid #333;border-radius:4px;padding:12px;font:15px/1.4 system-ui,sans-serif;color:#111;margin-top:12px}.pg .slide .st{font-size:17px;text-align:center;margin-bottom:6px}.pg .slide .nv{color:#3a3f8c}.pg .slide li{margin-top:8px}.pg .slide .hw{font:16px "Patrick Hand",cursive}.pg .slide .yb{background:#fff06a;font-weight:700;margin-top:10px;padding:2px 4px}
 .pg .jt{display:grid;gap:12px;font-size:18px}.pg .jr{border:1px solid #bbb;border-radius:8px;padding:8px 10px}.pg .jl{font:700 14px system-ui,sans-serif;color:#333}.pg .jc>p{font-size:16px;margin-top:4px}
 .orig{margin-top:8px}.orig summary{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--s2);font:600 14px var(--display);cursor:pointer;list-style:none}.orig summary::-webkit-details-marker{display:none}.orig img{width:100%;height:auto;border-radius:16px;background:#fff;margin-top:8px}
-@media (min-width:600px){.agrid{grid-template-columns:repeat(2,1fr)}.pg .jc .agrid{grid-template-columns:repeat(4,1fr)}.pg{font-size:21px;padding:26px 24px 30px}}
+@media (min-width:600px){.agrid{grid-template-columns:repeat(2,1fr)}.pg{font-size:21px;padding:26px 24px 30px}}
 .themebtn{margin-left:auto;min-height:36px;padding:0 14px;border-radius:999px;background:var(--s2);color:var(--text);font:600 13px var(--display)}
 .brand{width:100%}
 
@@ -230,3 +230,10 @@ html.wide .hero{padding:32px 30px 28px}
   .body{max-width:none}details.sec summary{font-size:24px}
   .tab{font-size:13px}
 }
+/* fit by container width, not screen width */
+.pg .jc .agrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.pg{overflow-x:auto}
+.agrid,.acell{min-width:0}
+/* keep the last content clear of the bottom menu */
+#app{padding-bottom:calc(var(--tabs) + 32px + env(safe-area-inset-bottom,0px))}
+html.wide #app{padding-bottom:28px}
