@@ -1,6 +1,7 @@
 // Topic content. Every paragraph is tagged: n = From the notes, b = Beyond the notes, c = Check this.
 // Sources: Final Topic List p.1; Jewish notes p.1; Lynn's notes pp.145-147; Biochem Pool pp.21-22.
 const T = (k) => ({ n: 'From the notes', b: 'Beyond the notes', c: 'Check this' }[k]);
+const fig = (file, w, h, alt, cap) => `<figure><img src="img/${file}" alt="${alt}" loading="lazy" width="${w}" height="${h}"><figcaption>Original page: ${cap}. Pinch to zoom.</figcaption></figure>`;
 const tag = (k) => `<span class="tg ${k}">${T(k)}</span>`;
 
 export const TOPIC = {
@@ -29,7 +30,8 @@ export const TOPIC = {
         <p class="src">Final Topic List p.1 · Jewish notes p.1 · Lynn p.145, 147</p>
         <div class="callout c">${tag('c')}A zwitterion is <b>not</b> uncharged. Two charged groups cancel. Exam options often hinge on this.</div>
         <p>${tag('n')}Protons leave in order of rising pKa: α-COOH, then side-chain COOH (acidic amino acids), then α-NH₃⁺, then side-chain NH₃⁺ (basic amino acids).</p>
-        <p>${tag('b')}Strictly the rule is "lowest pKa first". Histidine is the exception to the shorthand: its imidazole (pKa about 6.0) gives up its proton before the α-amino group (about 9.2).</p>`,
+        <p>${tag('b')}Strictly the rule is "lowest pKa first". Histidine is the exception to the shorthand: its imidazole (pKa about 6.0) gives up its proton before the α-amino group 
+        ${fig('lynn-145.jpg',729,941,'Lynn notes page 145: zwitterion, ionisable groups and pKa, Henderson-Hasselbalch','Lynn p.145')}(about 9.2).</p>`,
     },
     {
       id: 'classes', title: 'Uncharged, acidic and basic side chains',
@@ -52,7 +54,11 @@ export const TOPIC = {
           <li>${tag('n')}Pool Q153 and Q154: the positively charged side chains at neutral pH are Arg and Lys. The negatively charged ones are Asp and Glu.</li>
         </ul>
         <p class="src">Final Topic List p.1 · Jewish notes pp.2–4 · Lynn pp.140–144 · Pool Q152–165</p>
-        <div class="callout c">${tag('c')}"Uncharged" does not mean "never ionises". Cys (8.3) and Tyr (about 10) lose a proton at higher pH. Near pH 7 they behave as uncharged, so the Topic List line is fine for exam questions at neutral pH but is not strictly true across the whole scale.</div>`,
+        <div class="callout c">${tag('c')}"Uncharged" does not mean "never ionises". Cys (8.3) and Tyr (about 10) lose a proton at higher pH. Near pH 7 they behave as uncharged, so the Topic List line is fine for exam questions at neutral pH but 
+        ${fig('jewish-03.jpg',980,951,'Jewish notes page 3: structures of aromatic, acidic, basic amino acids with side-chain pKa','Jewish notes p.3')}
+        ${fig('lynn-143.jpg',729,941,'Lynn notes page 143: aspartic acid, asparagine, glutamic acid, glutamine','Lynn p.143')}
+        ${fig('lynn-144.jpg',729,941,'Lynn notes page 144: lysine and arginine','Lynn p.144')}
+        ${fig('lynn-141.jpg',729,941,'Lynn notes page 141: sulfur-containing, aromatic amino acids and histidine','Lynn p.141')}is not strictly true across the whole scale.</div>`,
     },
     {
       id: 'hh', title: 'Henderson–Hasselbalch, worked',
@@ -78,7 +84,8 @@ export const TOPIC = {
         </tbody></table></div>
         <p>${tag('b')}Lysine in full: below pH 2.18 it is +2 (COOH, NH₃⁺, NH₃⁺). Between 2.18 and 8.95 it is +1 (COO⁻, NH₃⁺, NH₃⁺). Between 8.95 and 10.53 it is 0 (COO⁻, NH₂, NH₃⁺): this is the pI zone. Above 10.53 it is −1.</p>
         <p>${tag('n')}Pool Q172 and Q173 test this: at pH 1 lysine has no charge on the α-carboxyl and two positive amino groups. At its pI it has a deprotonated α-carboxyl, a deprotonated α-amino and a protonated ε-amino group.</p>
-        <p class="src">Jewish notes p.2 (handwritten ladder) · Lynn p.146 · Pool Q172–173</p>`,
+        
+        ${fig('jewish-02-ladder.jpg',882,870,'Jewish notes page 2: handwritten isoelectric point and lysine charge ladder','Jewish notes p.2')}<p class="src">Jewish notes p.2 (handwritten ladder) · Lynn p.146 · Pool Q172–173</p>`,
     },
     {
       id: 'pi', title: 'Finding the pI',
@@ -119,7 +126,8 @@ export const TOPIC = {
       id: 'env', title: 'The environment moves the pKa',
       html: `<p>${tag('n')}Free amino acids in water only roughly predict pKa values <i>inside proteins</i>. In a non-polar environment the carboxyl pKa <b>rises</b> (weaker acid) and the amino pKa <b>falls</b> (stronger acid). In a protein only the side chains stay ionisable, and a side chain's pKa depends on where it sits, for example in an active site.</p>
         <p class="src">Lynn p.146</p>
-        <p>${tag('b')}That is how a histidine in an active site can act as an acid or a base at pH 7 even though free histidine's side chain pKa is about 6.</p>`,
+        <p>${tag('b')}That is how a histidine in an active site can act as an acid or a base at pH 7 even though 
+        ${fig('lynn-146.jpg',729,941,'Lynn notes page 146: pKa ranges, proton removal sequence, environment effects','Lynn p.146')}free histidine's side chain pKa is about 6.</p>`,
     },
     {
       id: 'peptides', title: 'Charge of a peptide',
