@@ -1,5 +1,6 @@
 import { AMINO_TOPIC, AMINO_CARDS, AMINO_QUIZ, AA } from './content.js';
 import { NEURO } from './neuro.js';
+import { MEM } from './membrane.js';
 import { mountInk, setDrawing, isDrawing, tool, COLORS, undo, clearAll, hasInk } from './ink.js';
 
 /* ---------- screen fit: phones in "desktop site" mode, tablets, laptops ---------- */
@@ -21,13 +22,14 @@ async function checkNew() {
   } catch { /* offline */ }
 }
 
-const APP_VERSION = '2026.12.14-e';
+const APP_VERSION = '2026.12.15-a';
 
 /* ---------- storage ---------- */
 const KEY = 'rounds:v1';
 const blank = () => ({ activity: {}, sets: { read: false, sketch: false, cards: false, quiz: null }, cards: {}, moves: 0, qb: {}, t: {}, cur: 'bc-neuro' });
 let st = blank();
 try { st = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* start fresh */ }
+document.documentElement.classList.toggle('nobeyond', !!st.nb);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode */ } };
 
 /* ---------- helpers ---------- */
@@ -49,6 +51,7 @@ const streak = () => {
 };
 /* ---------- topics: bc-02 keeps its progress at the top level of storage; others live under st.t ---------- */
 const TOPICS = [
+  { id: 'bc-mem', topic: MEM.topic, cards: MEM.cards, quiz: MEM.quiz, sets: [['read', 'Note'], ['cards', 'Cards'], ['quiz', 'Quiz']] },
   { id: 'bc-neuro', topic: NEURO.topic, cards: NEURO.cards, quiz: NEURO.quiz, sets: [['read', 'Note'], ['cards', 'Cards'], ['quiz', 'Quiz']] },
   { id: 'bc-02', topic: AMINO_TOPIC, cards: AMINO_CARDS, quiz: AMINO_QUIZ, sets: [['read', 'Note'], ['sketch', 'Sketch'], ['cards', 'Cards'], ['quiz', 'Quiz']] },
 ];
@@ -141,8 +144,9 @@ function renderSeg() {
   document.querySelectorAll('#s-topic .seg button').forEach((b) => b.setAttribute('aria-selected', b.dataset.seg === ui.seg));
   ({ read: segNote, sketch: segSketch, cards: segCards, quiz: segQuiz })[ui.seg]($('#segbody'));
 }
+const beyondBar = () => `<div class="bybar"><button class="btn ghost sm" data-act="beyond" aria-pressed="${!!st.nb}">${st.nb ? 'Show' : 'Hide'} "Beyond the notes"</button></div>`;
 function segNote(el) {
-  el.innerHTML = qbHead() + TOPIC.sections.map((s) => `<details class="sec" data-sid="${s.id}" ${s.open ? 'open' : ''}><summary><span class="stt">${s.num ? `<i class="sn">${s.num}</i>` : ''}${esc(s.title)}</span><span class="sr">${badge(s)}${ic('chev')}</span></summary><div class="body">${s.html}</div>${s.qb ? qbHtml(s) : ''}</details>`).join('') +
+  el.innerHTML = beyondBar() + qbHead() + TOPIC.sections.map((s) => `<details class="sec" data-sid="${s.id}" ${s.open ? 'open' : ''}><summary><span class="stt">${s.num ? `<i class="sn">${s.num}</i>` : ''}${esc(s.title)}</span><span class="sr">${badge(s)}${ic('chev')}</span></summary><div class="body">${s.html}</div>${s.qb ? qbHtml(s) : ''}</details>`).join('') +
     `<p class="src" style="margin-top:14px">Sources: ${TOPIC.sources.join(' · ')}</p>
      <div class="danger"><button class="btn lime" data-act="finish-read" ${ts().sets.read ? 'disabled' : ''}>${ts().sets.read ? 'Note done' : 'Mark note as read'}${ic('check')}</button>
      <button class="btn ghost" data-act="ask-topic">${ic('copy')}Ask Claude</button></div>`;
@@ -317,6 +321,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'ink-undo') { if (!undo()) toast('Nothing to undo.'); }
   else if (act === 'ink-finger') { tool.finger = !tool.finger; drawTools(); toast(tool.finger ? 'Your finger draws now.' : 'Your finger scrolls; a stylus draws.'); }
   else if (act === 'ink-clear') { if (hasInk() && confirm('Erase all your pen marks on the notes?')) { clearAll(); toast('Pen marks erased.'); } }
+  else if (act === 'beyond') { st.nb = !st.nb; save(); document.documentElement.classList.toggle('nobeyond', st.nb); a.setAttribute('aria-pressed', String(st.nb)); a.textContent = (st.nb ? 'Show' : 'Hide') + ' "Beyond the notes"'; toast(st.nb ? 'Beyond-the-notes text is hidden.' : 'Beyond-the-notes text is shown.'); }
   else if (act === 'theme') { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('rounds:theme', t); } catch { /* private mode */ } $('meta[name=theme-color]').content = t === 'light' ? '#f2f4f6' : '#0e1013'; renderToday(); }
   else if (act === 'qb') { const s = TOPIC.sections.find((x) => x.id === a.dataset.sid), q = s.qb.find((x) => x.id === a.dataset.qid), m = qbMap();
     if (m[q.id] === undefined) { m[q.id] = +a.dataset.i; mark(); save(); qbRedraw(s.id); } }
@@ -356,7 +361,7 @@ document.addEventListener('click', async (e) => {
     } catch { /* offline or unsupported: reload anyway */ }
     location.replace(location.pathname + '?u=' + Date.now() + location.hash);
   }
-  else if (act === 'reset') { if (confirm('Reset all progress on this device?')) { st = blank(); save(); setTopic(st.cur); renderProgress(); toast('Progress reset.'); } }
+  else if (act === 'reset') { if (confirm('Reset all progress on this device?')) { st = blank(); save(); document.documentElement.classList.remove('nobeyond'); setTopic(st.cur); renderProgress(); toast('Progress reset.'); } }
 });
 
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

@@ -332,3 +332,8 @@ details.sec summary .sr{display:flex;align-items:center;gap:10px;flex:none}
 .syn .scl{fill:none;stroke:var(--s3);stroke-width:1.5;stroke-dasharray:4 4}.syn .sz{fill:var(--muted);font:700 10px var(--display);letter-spacing:.08em}
 
 .hero h2{overflow-wrap:anywhere}@media (max-width:899px){.hero h2{font-size:32px}}
+
+/* Hide or show the "Beyond the notes" paragraphs (one button in the Note tab) */
+.bybar{margin:2px 0 10px}
+.nobeyond .body p:has(> .tg.b),.nobeyond .body .callout:has(> .tg.b){display:none}
+.nobeyond .body td .tg.b,.nobeyond .body th .tg.b{display:none}
