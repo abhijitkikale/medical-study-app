@@ -11,7 +11,7 @@ function fit() {
 }
 addEventListener('resize', fit); fit();
 
-const APP_VERSION = '2026.12.12-a';
+const APP_VERSION = '2026.12.12-b';
 
 /* ---------- storage ---------- */
 const KEY = 'rounds:v1';
@@ -66,7 +66,8 @@ async function ask(extra) {
 /* ---------- router ---------- */
 const ui = { tab: 'today', seg: 'read' };
 function go(tab, seg) {
-  if (tab !== 'topic') { setDrawing(false); drawTools(); }
+  if (tab !== 'topic') setDrawing(false);
+  queueMicrotask(drawTools);
   if (seg) ui.seg = seg;
   ui.tab = tab;
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === 's-' + tab));
@@ -110,7 +111,8 @@ function renderTopic() {
   renderSeg();
 }
 function renderSeg() {
-  if (ui.seg !== 'read') { setDrawing(false); drawTools(); }
+  if (ui.seg !== 'read') { setDrawing(false); }
+  drawTools();
   document.querySelectorAll('#s-topic .seg button').forEach((b) => b.setAttribute('aria-selected', b.dataset.seg === ui.seg));
   ({ read: segNote, sketch: segSketch, cards: segCards, quiz: segQuiz })[ui.seg]($('#segbody'));
 }
@@ -119,21 +121,24 @@ function segNote(el) {
     `<p class="src" style="margin-top:14px">Sources: ${TOPIC.sources.join(' · ')}</p>
      <div class="danger"><button class="btn lime" data-act="finish-read" ${st.sets.read ? 'disabled' : ''}>${st.sets.read ? 'Note done' : 'Mark note as read'}${ic('check')}</button>
      <button class="btn ghost" data-act="ask-topic">${ic('copy')}Ask Claude</button></div>`;
-  el.insertAdjacentHTML('afterbegin', `<div class="penrow"><button class="btn sm ghost" data-act="pen">${ic('pen')}Pen</button><button class="btn sm ghost" data-act="ink-clear">${ic('trash')}Erase all</button><span class="hint">Marks stay on this device.</span></div>`);
   mountInk(el); drawTools();
 }
 
 function drawTools() {
-  const el = $('#inktools'), on = isDrawing();
-  document.querySelectorAll('[data-act=pen]').forEach((b) => b.setAttribute('aria-pressed', String(on)));
+  const el = $('#inktools'), fab = $('#penfab'), on = isDrawing();
+  fab.hidden = on || !(ui.tab === 'topic' && ui.seg === 'read');
   el.hidden = !on; if (!on) return;
+  if (tool.mini) { el.className = 'inktools mini'; el.innerHTML = `<button class="tb on" data-act="ink-mini" aria-label="Show pen tools"><i class="dot" style="background:${tool.color}"></i></button>`; return; }
+  el.className = 'inktools';
   el.innerHTML = COLORS.map((c) => `<button class="swatch ${tool.type !== 'erase' && tool.color === c ? 'on' : ''}" data-act="ink-color" data-c="${c}" aria-label="Pen colour" style="--c:${c}"></button>`).join('') +
     `<button class="tb ${tool.type === 'hl' ? 'on' : ''}" data-act="ink-tool" data-t="hl" aria-label="Highlighter">${ic('hl')}</button>
      <button class="tb ${tool.type === 'erase' ? 'on' : ''}" data-act="ink-tool" data-t="erase" aria-label="Eraser">${ic('erase')}</button>
      <button class="tb" data-act="ink-undo" aria-label="Undo">${ic('undo')}</button>
+     <button class="tb" data-act="ink-clear" aria-label="Erase all pen marks">${ic('trash')}</button>
      <span class="brk"></span>
      ${[0, 1, 2].map((n) => `<button class="tb sz ${tool.size === n ? 'on' : ''}" data-act="ink-size" data-n="${n}" aria-label="Thickness ${n + 1}"><i style="--d:${4 + n * 4}px"></i></button>`).join('')}
      <button class="tb fg ${tool.finger ? 'on' : ''}" data-act="ink-finger" aria-pressed="${tool.finger}">${ic('hand')}<span>${tool.finger ? 'Finger draws' : 'Finger scrolls'}</span></button>
+     <button class="tb" data-act="ink-mini" aria-label="Hide tools">${ic('arrow')}</button>
      <button class="tb done" data-act="pen">Done</button>`;
 }
 
@@ -247,9 +252,10 @@ document.addEventListener('click', async (e) => {
   const sg = e.target.closest('[data-seg]'); if (sg) { ui.seg = sg.dataset.seg; qs.live = false; return renderSeg(); }
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act;
-  if (act === 'pen') { setDrawing(!isDrawing()); drawTools(); if (isDrawing()) toast('Pen on. Your finger draws. Tap "Finger draws" to scroll instead.'); }
+  if (act === 'pen') { setDrawing(!isDrawing()); drawTools(); if (isDrawing()) { tool.mini = false; drawTools(); toast('Pen on. Your finger draws.'); } }
   else if (act === 'ink-color') { tool.color = a.dataset.c; if (tool.type === 'erase') tool.type = 'pen'; drawTools(); }
   else if (act === 'ink-tool') { tool.type = tool.type === a.dataset.t ? 'pen' : a.dataset.t; drawTools(); }
+  else if (act === 'ink-mini') { tool.mini = !tool.mini; drawTools(); }
   else if (act === 'ink-size') { tool.size = +a.dataset.n; drawTools(); }
   else if (act === 'ink-undo') { if (!undo()) toast('Nothing to undo.'); }
   else if (act === 'ink-finger') { tool.finger = !tool.finger; drawTools(); toast(tool.finger ? 'Your finger draws now.' : 'Your finger scrolls; a stylus draws.'); }

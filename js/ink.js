@@ -60,7 +60,7 @@ function eraseAt(L, pt) {
 
 function attach(L) {
   const cv = L.cv; let cur = null, scroll = null, vel = 0, lastT = 0;
-  const local = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const local = (e) => { const r = cv.getBoundingClientRect(), w = L.body.clientWidth, h = L.body.clientHeight; return { x: (e.clientX - r.left) * (w / (r.width || w)), y: (e.clientY - r.top) * (h / (r.height || h)) }; };
   cv.addEventListener('pointerdown', (e) => {
     if (!drawing) return;
     if (e.pointerType === 'pen' && !tool.sawPen) { tool.sawPen = true; tool.finger = false; document.dispatchEvent(new CustomEvent('ink-stylus')); }
@@ -68,8 +68,9 @@ function attach(L) {
     if (e.pointerType === 'touch' && !tool.finger) { scroll = e.clientY; vel = 0; lastT = e.timeStamp; return; }
     e.preventDefault();
     const pt = local(e);
-    if (tool.type === 'erase') { L.erased = false; cur = { erase: true }; eraseAt(L, pt); return; }
+    if (tool.type === 'erase') { L.erased = false; L.busy = true; document.body.classList.add('stroking'); cur = { erase: true }; eraseAt(L, pt); return; }
     const hl = tool.type === 'hl';
+    L.busy = true; document.body.classList.add('stroking');
     cur = { c: tool.color, h: hl ? 1 : 0, t: WID[hl ? 'hl' : 'pen'][tool.size], p: [pt.x, pt.y], k: scaleOf(L), px: pt.x, py: pt.y };
   });
   cv.addEventListener('pointermove', (e) => {
@@ -106,7 +107,7 @@ export function mountInk(container) {
     const sid = d.dataset.sid, body = d.querySelector('.body'); if (!sid || !body) return;
     const cv = document.createElement('canvas'); cv.className = 'inkcv'; cv.setAttribute('aria-hidden', 'true'); body.appendChild(cv);
     const L = { sid, body, cv, ctx: cv.getContext('2d') }; layers.set(sid, L); attach(L);
-    new ResizeObserver(() => size(L)).observe(body);
+    new ResizeObserver(() => { if (!L.busy) size(L); }).observe(body);
     d.addEventListener('toggle', () => size(L));
   });
   document.body.classList.toggle('inking', drawing);
