@@ -216,11 +216,7 @@ td .tg,th .tg{margin:0 0 0 6px;font-size:9px;padding:1px 6px;vertical-align:1px}
 html.wide body{padding-bottom:0;padding-left:140px}
 html.wide .tabs{top:0;bottom:auto;right:auto;width:140px;height:100dvh;flex-direction:column;justify-content:flex-start;padding:28px 0 0;gap:12px;background:transparent;border-right:1px solid var(--s2)}
 html.wide .tab{max-width:none;flex:none;margin-top:0}
-<<<<<<< HEAD
 html.wide .toast{bottom:24px}html.wide .inktools{bottom:20px}
-=======
-html.wide .toast{bottom:24px}
->>>>>>> main
 html.wide #app{padding:40px 32px 28px;max-width:860px}
 html.wide .seg{position:static}
 html.wide .hero{padding:32px 30px 28px}
@@ -234,7 +230,13 @@ html.wide .hero{padding:32px 30px 28px}
   .body{max-width:none}details.sec summary{font-size:24px}
   .tab{font-size:13px}
 }
-<<<<<<< HEAD
+/* fit by container width, not screen width */
+.pg .jc .agrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.pg{overflow-x:auto}
+.agrid,.acell{min-width:0}
+/* keep the last content clear of the bottom menu */
+#app{padding-bottom:calc(var(--tabs) + 32px + env(safe-area-inset-bottom,0px))}
+html.wide #app{padding-bottom:28px}
 /* pen markup */
 .penrow{display:flex;align-items:center;gap:12px;margin:14px 0 4px}.penrow .hint{color:var(--muted);font-size:13px}
 .penrow [aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
@@ -248,12 +250,17 @@ body.inking .body{user-select:none;-webkit-user-select:none}
 .inktools .tb{flex:none;display:grid;place-items:center;min-width:44px;height:44px;padding:0 10px;border-radius:999px;color:var(--text)}
 .inktools .tb.on{background:var(--accent);color:var(--on-accent)}.inktools .tb.done{background:var(--text);color:var(--bg);font:700 14px var(--display);padding:0 16px}
 .inktools .tb:active,.inktools .swatch:active{transform:scale(.94)}
-=======
-/* fit by container width, not screen width */
-.pg .jc .agrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
-.pg{overflow-x:auto}
-.agrid,.acell{min-width:0}
-/* keep the last content clear of the bottom menu */
-#app{padding-bottom:calc(var(--tabs) + 32px + env(safe-area-inset-bottom,0px))}
-html.wide #app{padding-bottom:28px}
->>>>>>> main
+
+body.inking .toast{bottom:calc(var(--tabs) + 84px + env(safe-area-inset-bottom,0px))}
+body.inking{padding-bottom:calc(var(--tabs) + 90px + env(safe-area-inset-bottom,0px))}
+.inktools{gap:2px;padding:6px}
+.inktools .swatch{width:32px;height:32px;margin:0 3px}
+.inktools .tb{min-width:38px;height:40px;padding:0 6px}
+.inktools .tb.done{padding:0 12px;margin-left:2px}
+@media (min-width:420px){.inktools{gap:6px;padding:8px}.inktools .swatch{width:38px;height:38px}.inktools .tb{min-width:44px;height:44px}}
+
+.body{position:relative}
+.inktools .swatch{width:28px;height:28px;margin:0 2px}
+.inktools .tb{min-width:36px;padding:0 4px}
+.penrow{flex-wrap:wrap}
+@media (min-width:420px){.inktools .swatch{width:38px;height:38px;margin:0 3px}.inktools .tb{min-width:44px}}

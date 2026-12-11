@@ -58,12 +58,12 @@ function eraseAt(L, pt) {
 }
 
 function attach(L) {
-  const cv = L.cv; let cur = null, scroll = null;
+  const cv = L.cv; let cur = null, scroll = null, vel = 0, lastT = 0;
   const local = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   cv.addEventListener('pointerdown', (e) => {
     if (!drawing) return;
     try { cv.setPointerCapture(e.pointerId); } catch { /* synthetic or ended pointer */ }
-    if (e.pointerType === 'touch' && !tool.finger) { scroll = e.clientY; return; }
+    if (e.pointerType === 'touch' && !tool.finger) { scroll = e.clientY; vel = 0; lastT = e.timeStamp; return; }
     e.preventDefault();
     const pt = local(e);
     if (tool.type === 'erase') { L.erased = false; cur = { erase: true }; eraseAt(L, pt); return; }
@@ -71,7 +71,7 @@ function attach(L) {
     cur = { c: tool.color, h: hl ? 1 : 0, t: hl ? 18 : 2.6, p: [pt.x, pt.y], k: scaleOf(L), px: pt.x, py: pt.y };
   });
   cv.addEventListener('pointermove', (e) => {
-    if (scroll !== null) { scrollBy(0, scroll - e.clientY); scroll = e.clientY; return; }
+    if (scroll !== null) { const dy = scroll - e.clientY, dt = Math.max(1, e.timeStamp - lastT); vel = dy / dt; lastT = e.timeStamp; scrollBy(0, dy); scroll = e.clientY; return; }
     if (!cur) return;
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     for (const ev of (evs.length ? evs : [e])) {
@@ -84,7 +84,7 @@ function attach(L) {
     }
   });
   const end = () => {
-    if (scroll !== null) { scroll = null; return; }
+    if (scroll !== null) { scroll = null; let v = vel * 16; const step = () => { if (Math.abs(v) < 0.4) return; scrollBy(0, v); v *= 0.94; requestAnimationFrame(step); }; if (Math.abs(vel) > 0.1) step(); return; }
     if (!cur) return;
     if (cur.erase) { persist(); } else if (cur.p.length >= 2) {
       const d = store[L.sid] || (store[L.sid] = { w: L.body.clientWidth, s: [] });

@@ -11,16 +11,6 @@ function fit() {
 }
 addEventListener('resize', fit); fit();
 
-/* ---------- screen fit: phones in "desktop site" mode, tablets, laptops ---------- */
-function fit() {
-  const root = document.documentElement, sw = Math.min(screen.width, screen.height);
-  const desktopSite = matchMedia('(pointer:coarse)').matches && innerWidth >= 800 && sw <= 600;
-  const z = desktopSite ? Math.max(1, innerWidth / Math.max(sw, 360)) : 1;
-  root.style.zoom = z === 1 ? '' : String(z);
-  root.classList.toggle('wide', innerWidth / z >= 900);
-}
-addEventListener('resize', fit); fit();
-
 /* ---------- storage ---------- */
 const KEY = 'rounds:v1';
 const blank = () => ({ activity: {}, sets: { read: false, sketch: false, cards: false, quiz: null }, cards: {}, moves: 0 });
@@ -34,10 +24,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const ICON = {
   chev: '<path d="m6 9 6 6 6-6"/>', check: '<path d="m5 12 5 5 9-10"/>', copy: '<path d="M9 9h11v11H9z"/><path d="M5 15V4h11"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-<<<<<<< HEAD
   pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>', hl: '<path d="M9 3l6 6-7 7H4v-4z"/><path d="M4 21h16"/>', erase: '<path d="M8 20h12M5 15l9-9 5 5-6 6H8z"/>', undo: '<path d="M9 7H4v5"/><path d="M4 12a8 8 0 1 1 3 6"/>', trash: '<path d="M4 7h16M10 3h4M6 7l1 13h10l1-13"/>', hand: '<path d="M8 12V5a1.5 1.5 0 0 1 3 0v6m0-1V4a1.5 1.5 0 0 1 3 0v7m0-5a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-2-4a1.5 1.5 0 0 1 3-1l1 1"/>', flip: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>',
-=======
->>>>>>> main
 };
 const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const dkey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -130,7 +117,7 @@ function segNote(el) {
     `<p class="src" style="margin-top:14px">Sources: ${TOPIC.sources.join(' · ')}</p>
      <div class="danger"><button class="btn lime" data-act="finish-read" ${st.sets.read ? 'disabled' : ''}>${st.sets.read ? 'Note done' : 'Mark note as read'}${ic('check')}</button>
      <button class="btn ghost" data-act="ask-topic">${ic('copy')}Ask Claude</button></div>`;
-  el.insertAdjacentHTML('afterbegin', `<div class="penrow"><button class="btn sm ghost" data-act="pen">${ic('pen')}Pen</button><span class="hint">Draw on the notes. Your marks stay on this device.</span></div>`);
+  el.insertAdjacentHTML('afterbegin', `<div class="penrow"><button class="btn sm ghost" data-act="pen">${ic('pen')}Pen</button><button class="btn sm ghost" data-act="ink-clear">${ic('trash')}Erase all</button><span class="hint">Marks stay on this device.</span></div>`);
   mountInk(el); drawTools();
 }
 
@@ -143,7 +130,6 @@ function drawTools() {
      <button class="tb ${tool.type === 'erase' ? 'on' : ''}" data-act="ink-tool" data-t="erase" aria-label="Eraser">${ic('erase')}</button>
      <button class="tb" data-act="ink-undo" aria-label="Undo">${ic('undo')}</button>
      <button class="tb ${tool.finger ? 'on' : ''}" data-act="ink-finger" aria-label="Draw with finger" aria-pressed="${tool.finger}">${ic('hand')}</button>
-     <button class="tb" data-act="ink-clear" aria-label="Erase all pen marks">${ic('trash')}</button>
      <button class="tb done" data-act="pen">Done</button>`;
 }
 
