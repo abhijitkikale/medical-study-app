@@ -1,6 +1,7 @@
 import { AMINO_TOPIC, AMINO_CARDS, AMINO_QUIZ, AA } from './content.js';
 import { NEURO } from './neuro.js';
 import { MEM } from './membrane.js';
+import { ION } from './ion.js';
 import { mountInk, setDrawing, isDrawing, tool, COLORS, undo, clearAll, hasInk } from './ink.js';
 
 /* ---------- screen fit: phones in "desktop site" mode, tablets, laptops ---------- */
@@ -22,7 +23,7 @@ async function checkNew() {
   } catch { /* offline */ }
 }
 
-const APP_VERSION = '2026.12.15-a';
+const APP_VERSION = '2026.12.16-a';
 
 /* ---------- storage ---------- */
 const KEY = 'rounds:v1';
@@ -52,6 +53,7 @@ const streak = () => {
 /* ---------- topics: bc-02 keeps its progress at the top level of storage; others live under st.t ---------- */
 const TOPICS = [
   { id: 'bc-mem', topic: MEM.topic, cards: MEM.cards, quiz: MEM.quiz, sets: [['read', 'Note'], ['cards', 'Cards'], ['quiz', 'Quiz']] },
+  { id: 'bc-ion', topic: ION.topic, cards: ION.cards, quiz: ION.quiz, sets: [['read', 'Note'], ['cards', 'Cards'], ['quiz', 'Quiz']] },
   { id: 'bc-neuro', topic: NEURO.topic, cards: NEURO.cards, quiz: NEURO.quiz, sets: [['read', 'Note'], ['cards', 'Cards'], ['quiz', 'Quiz']] },
   { id: 'bc-02', topic: AMINO_TOPIC, cards: AMINO_CARDS, quiz: AMINO_QUIZ, sets: [['read', 'Note'], ['sketch', 'Sketch'], ['cards', 'Cards'], ['quiz', 'Quiz']] },
 ];
