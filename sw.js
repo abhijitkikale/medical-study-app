@@ -1,7 +1,7 @@
 // Offline shell. Bump VERSION when any file changes so phones pick up the update.
-const VERSION = 'rounds-v7';
+const VERSION = 'rounds-v8';
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/app.js', 'js/content.js', 'js/pages.js',
+  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/app.js', 'js/content.js', 'js/pages.js', 'js/ink.js',
   'img/icon.svg', 'img/icon-192.png', 'img/icon-512.png', 'img/fig-titration.png', 'img/lynn-141.jpg', 'img/lynn-143.jpg', 'img/lynn-144.jpg', 'img/lynn-145.jpg', 'img/lynn-146.jpg', 'img/jewish-02-ladder.jpg', 'img/jewish-03.jpg',
   'assets/fonts/bricolage-grotesque-latin.woff2', 'assets/fonts/bricolage-grotesque-latin-ext.woff2', 'assets/fonts/patrick-hand-400-latin.woff2', 'assets/fonts/patrick-hand-400-latin-ext.woff2',
 ];

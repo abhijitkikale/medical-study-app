@@ -1,4 +1,15 @@
 import { TOPIC, CARDS, QUIZ, AA, NEXT_TOPICS } from './content.js';
+import { mountInk, setDrawing, isDrawing, tool, COLORS, undo, clearAll, hasInk } from './ink.js';
+
+/* ---------- screen fit: phones in "desktop site" mode, tablets, laptops ---------- */
+function fit() {
+  const root = document.documentElement, sw = Math.min(screen.width, screen.height);
+  const desktopSite = matchMedia('(pointer:coarse)').matches && innerWidth >= 800 && sw <= 600;
+  const z = desktopSite ? Math.max(1, innerWidth / Math.max(sw, 360)) : 1;
+  root.style.zoom = z === 1 ? '' : String(z);
+  root.classList.toggle('wide', innerWidth / z >= 900);
+}
+addEventListener('resize', fit); fit();
 
 /* ---------- storage ---------- */
 const KEY = 'rounds:v1';
@@ -12,7 +23,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ICON = {
   chev: '<path d="m6 9 6 6 6-6"/>', check: '<path d="m5 12 5 5 9-10"/>', copy: '<path d="M9 9h11v11H9z"/><path d="M5 15V4h11"/>',
-  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', flip: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>', hl: '<path d="M9 3l6 6-7 7H4v-4z"/><path d="M4 21h16"/>', erase: '<path d="M8 20h12M5 15l9-9 5 5-6 6H8z"/>', undo: '<path d="M9 7H4v5"/><path d="M4 12a8 8 0 1 1 3 6"/>', trash: '<path d="M4 7h16M10 3h4M6 7l1 13h10l1-13"/>', hand: '<path d="M8 12V5a1.5 1.5 0 0 1 3 0v6m0-1V4a1.5 1.5 0 0 1 3 0v7m0-5a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-2-4a1.5 1.5 0 0 1 3-1l1 1"/>', flip: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>',
 };
 const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const dkey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -52,6 +64,7 @@ async function ask(extra) {
 /* ---------- router ---------- */
 const ui = { tab: 'today', seg: 'read' };
 function go(tab, seg) {
+  if (tab !== 'topic') { setDrawing(false); drawTools(); }
   if (seg) ui.seg = seg;
   ui.tab = tab;
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === 's-' + tab));
@@ -95,14 +108,30 @@ function renderTopic() {
   renderSeg();
 }
 function renderSeg() {
+  if (ui.seg !== 'read') { setDrawing(false); drawTools(); }
   document.querySelectorAll('#s-topic .seg button').forEach((b) => b.setAttribute('aria-selected', b.dataset.seg === ui.seg));
   ({ read: segNote, sketch: segSketch, cards: segCards, quiz: segQuiz })[ui.seg]($('#segbody'));
 }
 function segNote(el) {
-  el.innerHTML = TOPIC.sections.map((s) => `<details class="sec" ${s.open ? 'open' : ''}><summary>${esc(s.title)}${ic('chev')}</summary><div class="body">${s.html}</div></details>`).join('') +
+  el.innerHTML = TOPIC.sections.map((s) => `<details class="sec" data-sid="${s.id}" ${s.open ? 'open' : ''}><summary>${esc(s.title)}${ic('chev')}</summary><div class="body">${s.html}</div></details>`).join('') +
     `<p class="src" style="margin-top:14px">Sources: ${TOPIC.sources.join(' · ')}</p>
      <div class="danger"><button class="btn lime" data-act="finish-read" ${st.sets.read ? 'disabled' : ''}>${st.sets.read ? 'Note done' : 'Mark note as read'}${ic('check')}</button>
      <button class="btn ghost" data-act="ask-topic">${ic('copy')}Ask Claude</button></div>`;
+  el.insertAdjacentHTML('afterbegin', `<div class="penrow"><button class="btn sm ghost" data-act="pen">${ic('pen')}Pen</button><span class="hint">Draw on the notes. Your marks stay on this device.</span></div>`);
+  mountInk(el); drawTools();
+}
+
+function drawTools() {
+  const el = $('#inktools'), on = isDrawing();
+  document.querySelectorAll('[data-act=pen]').forEach((b) => b.setAttribute('aria-pressed', String(on)));
+  el.hidden = !on; if (!on) return;
+  el.innerHTML = COLORS.map((c) => `<button class="swatch ${tool.type !== 'erase' && tool.color === c ? 'on' : ''}" data-act="ink-color" data-c="${c}" aria-label="Pen colour" style="--c:${c}"></button>`).join('') +
+    `<button class="tb ${tool.type === 'hl' ? 'on' : ''}" data-act="ink-tool" data-t="hl" aria-label="Highlighter">${ic('hl')}</button>
+     <button class="tb ${tool.type === 'erase' ? 'on' : ''}" data-act="ink-tool" data-t="erase" aria-label="Eraser">${ic('erase')}</button>
+     <button class="tb" data-act="ink-undo" aria-label="Undo">${ic('undo')}</button>
+     <button class="tb ${tool.finger ? 'on' : ''}" data-act="ink-finger" aria-label="Draw with finger" aria-pressed="${tool.finger}">${ic('hand')}</button>
+     <button class="tb" data-act="ink-clear" aria-label="Erase all pen marks">${ic('trash')}</button>
+     <button class="tb done" data-act="pen">Done</button>`;
 }
 
 /* ph sketch */
@@ -212,7 +241,13 @@ document.addEventListener('click', (e) => {
   const sg = e.target.closest('[data-seg]'); if (sg) { ui.seg = sg.dataset.seg; qs.live = false; return renderSeg(); }
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act;
-  if (act === 'theme') { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('rounds:theme', t); } catch { /* private mode */ } $('meta[name=theme-color]').content = t === 'light' ? '#f2f4f6' : '#0e1013'; renderToday(); }
+  if (act === 'pen') { setDrawing(!isDrawing()); drawTools(); if (isDrawing()) toast(tool.finger ? 'Pen on. Your finger draws.' : 'Pen on. Stylus draws, finger scrolls.'); }
+  else if (act === 'ink-color') { tool.color = a.dataset.c; if (tool.type === 'erase') tool.type = 'pen'; drawTools(); }
+  else if (act === 'ink-tool') { tool.type = tool.type === a.dataset.t ? 'pen' : a.dataset.t; drawTools(); }
+  else if (act === 'ink-undo') { if (!undo()) toast('Nothing to undo.'); }
+  else if (act === 'ink-finger') { tool.finger = !tool.finger; drawTools(); toast(tool.finger ? 'Finger draws. Tap the hand to switch back.' : 'Finger scrolls, stylus draws.'); }
+  else if (act === 'ink-clear') { if (hasInk() && confirm('Erase all your pen marks on the notes?')) { clearAll(); toast('Pen marks erased.'); } }
+  else if (act === 'theme') { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('rounds:theme', t); } catch { /* private mode */ } $('meta[name=theme-color]').content = t === 'light' ? '#f2f4f6' : '#0e1013'; renderToday(); }
   else if (act === 'start') go('topic', nextSet());
   else if (act === 'cards') go('topic', 'cards');
   else if (act === 'seg') { ui.seg = a.dataset.k; qs.live = false; renderTopic(); scrollTo({ top: 0 }); }
