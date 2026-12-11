@@ -158,14 +158,6 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .toast a{background:var(--accent);color:var(--on-accent);text-decoration:none;font:700 14px var(--display);padding:10px 16px;border-radius:999px;white-space:nowrap}
 
 /* laptop: nav becomes a left rail */
-@media (min-width:900px){
-  body{padding-bottom:0;padding-left:120px}
-  .tabs{top:0;bottom:auto;right:auto;width:120px;height:100dvh;flex-direction:column;justify-content:flex-start;padding:28px 0 0;gap:12px}
-  .tab{max-width:none;flex:none;margin-top:0}
-  .toast{bottom:24px}
-  #app{padding-top:40px}
-  .seg{position:static}
-}
 @media (hover:hover) and (pointer:fine){
   .btn:hover{filter:brightness(1.06)}.seg button:hover,.opt:hover,.line:hover{background:var(--s2)}.seg button[aria-selected=true]:hover{background:var(--text)}
   .opt.right:hover{background:var(--ok-tint)}.opt.wrong:hover{background:var(--warn-tint)}
@@ -173,12 +165,6 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 td .tg,th .tg{margin:0 0 0 6px;font-size:9px;padding:1px 6px;vertical-align:1px}
 .tw table{min-width:440px}
-@media (min-width:900px){
-  body{padding-left:140px}
-  .tabs{width:140px;background:transparent;border-right:1px solid var(--s2)}
-  #app{padding-left:32px;padding-right:32px}
-  .hero{padding:32px 30px 28px}
-}
 
 /* handwritten-style note pages */
 @font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url("../assets/fonts/patrick-hand-400-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+2122,U+2190-2193,U+2212}
@@ -225,3 +211,22 @@ td .tg,th .tg{margin:0 0 0 6px;font-size:9px;padding:1px 6px;vertical-align:1px}
 @media (min-width:600px){.agrid{grid-template-columns:repeat(2,1fr)}.pg .jc .agrid{grid-template-columns:repeat(4,1fr)}.pg{font-size:21px;padding:26px 24px 30px}}
 .themebtn{margin-left:auto;min-height:36px;padding:0 14px;border-radius:999px;background:var(--s2);color:var(--text);font:600 13px var(--display)}
 .brand{width:100%}
+
+/* laptop and big tablet landscape: left rail */
+html.wide body{padding-bottom:0;padding-left:140px}
+html.wide .tabs{top:0;bottom:auto;right:auto;width:140px;height:100dvh;flex-direction:column;justify-content:flex-start;padding:28px 0 0;gap:12px;background:transparent;border-right:1px solid var(--s2)}
+html.wide .tab{max-width:none;flex:none;margin-top:0}
+html.wide .toast{bottom:24px}
+html.wide #app{padding:40px 32px 28px;max-width:860px}
+html.wide .seg{position:static}
+html.wide .hero{padding:32px 30px 28px}
+/* tablets and iPad portrait: roomier */
+@media (min-width:700px){
+  body{font-size:17px}
+  #app{max-width:780px;padding-left:32px;padding-right:32px}
+  h1{font-size:48px}.hero h2{font-size:48px;max-width:14ch}
+  .btn{min-height:60px}.btn.sm{min-height:48px}
+  .q{font-size:28px}.flash{min-height:420px;font-size:32px}.opt{font-size:18px}
+  .body{max-width:none}details.sec summary{font-size:24px}
+  .tab{font-size:13px}
+}

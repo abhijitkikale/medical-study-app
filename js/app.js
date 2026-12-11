@@ -1,5 +1,15 @@
 import { TOPIC, CARDS, QUIZ, AA, NEXT_TOPICS } from './content.js';
 
+/* ---------- screen fit: phones in "desktop site" mode, tablets, laptops ---------- */
+function fit() {
+  const root = document.documentElement, sw = Math.min(screen.width, screen.height);
+  const desktopSite = matchMedia('(pointer:coarse)').matches && innerWidth >= 800 && sw <= 600;
+  const z = desktopSite ? Math.max(1, innerWidth / Math.max(sw, 360)) : 1;
+  root.style.zoom = z === 1 ? '' : String(z);
+  root.classList.toggle('wide', innerWidth / z >= 900);
+}
+addEventListener('resize', fit); fit();
+
 /* ---------- storage ---------- */
 const KEY = 'rounds:v1';
 const blank = () => ({ activity: {}, sets: { read: false, sketch: false, cards: false, quiz: null }, cards: {}, moves: 0 });
@@ -12,7 +22,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ICON = {
   chev: '<path d="m6 9 6 6 6-6"/>', check: '<path d="m5 12 5 5 9-10"/>', copy: '<path d="M9 9h11v11H9z"/><path d="M5 15V4h11"/>',
-  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', flip: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
 };
 const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const dkey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
