@@ -208,7 +208,7 @@ td .tg,th .tg{margin:0 0 0 6px;font-size:9px;padding:1px 6px;vertical-align:1px}
 .pg .slide{background:#fff;border:1px solid #333;border-radius:4px;padding:12px;font:15px/1.4 system-ui,sans-serif;color:#111;margin-top:12px}.pg .slide .st{font-size:17px;text-align:center;margin-bottom:6px}.pg .slide .nv{color:#3a3f8c}.pg .slide li{margin-top:8px}.pg .slide .hw{font:16px "Patrick Hand",cursive}.pg .slide .yb{background:#fff06a;font-weight:700;margin-top:10px;padding:2px 4px}
 .pg .jt{display:grid;gap:12px;font-size:18px}.pg .jr{border:1px solid #bbb;border-radius:8px;padding:8px 10px}.pg .jl{font:700 14px system-ui,sans-serif;color:#333}.pg .jc>p{font-size:16px;margin-top:4px}
 .orig{margin-top:8px}.orig summary{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--s2);font:600 14px var(--display);cursor:pointer;list-style:none}.orig summary::-webkit-details-marker{display:none}.orig img{width:100%;height:auto;border-radius:16px;background:#fff;margin-top:8px}
-@media (min-width:600px){.agrid{grid-template-columns:repeat(2,1fr)}.pg .jc .agrid{grid-template-columns:repeat(4,1fr)}.pg{font-size:21px;padding:26px 24px 30px}}
+@media (min-width:600px){.agrid{grid-template-columns:repeat(2,1fr)}.pg{font-size:21px;padding:26px 24px 30px}}
 .themebtn{margin-left:auto;min-height:36px;padding:0 14px;border-radius:999px;background:var(--s2);color:var(--text);font:600 13px var(--display)}
 .brand{width:100%}
 
@@ -216,7 +216,11 @@ td .tg,th .tg{margin:0 0 0 6px;font-size:9px;padding:1px 6px;vertical-align:1px}
 html.wide body{padding-bottom:0;padding-left:140px}
 html.wide .tabs{top:0;bottom:auto;right:auto;width:140px;height:100dvh;flex-direction:column;justify-content:flex-start;padding:28px 0 0;gap:12px;background:transparent;border-right:1px solid var(--s2)}
 html.wide .tab{max-width:none;flex:none;margin-top:0}
+<<<<<<< HEAD
 html.wide .toast{bottom:24px}html.wide .inktools{bottom:20px}
+=======
+html.wide .toast{bottom:24px}
+>>>>>>> main
 html.wide #app{padding:40px 32px 28px;max-width:860px}
 html.wide .seg{position:static}
 html.wide .hero{padding:32px 30px 28px}
@@ -230,6 +234,7 @@ html.wide .hero{padding:32px 30px 28px}
   .body{max-width:none}details.sec summary{font-size:24px}
   .tab{font-size:13px}
 }
+<<<<<<< HEAD
 /* pen markup */
 .penrow{display:flex;align-items:center;gap:12px;margin:14px 0 4px}.penrow .hint{color:var(--muted);font-size:13px}
 .penrow [aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
@@ -243,3 +248,12 @@ body.inking .body{user-select:none;-webkit-user-select:none}
 .inktools .tb{flex:none;display:grid;place-items:center;min-width:44px;height:44px;padding:0 10px;border-radius:999px;color:var(--text)}
 .inktools .tb.on{background:var(--accent);color:var(--on-accent)}.inktools .tb.done{background:var(--text);color:var(--bg);font:700 14px var(--display);padding:0 16px}
 .inktools .tb:active,.inktools .swatch:active{transform:scale(.94)}
+=======
+/* fit by container width, not screen width */
+.pg .jc .agrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.pg{overflow-x:auto}
+.agrid,.acell{min-width:0}
+/* keep the last content clear of the bottom menu */
+#app{padding-bottom:calc(var(--tabs) + 32px + env(safe-area-inset-bottom,0px))}
+html.wide #app{padding-bottom:28px}
+>>>>>>> main
